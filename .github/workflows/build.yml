@@ -63,6 +63,8 @@ jobs:
           expect UIDeviceFamily:0 "$(get UIDeviceFamily:0)" 1
           expect UIDeviceFamily:1 "$(get UIDeviceFamily:1)" ""
           expect ITSAppUsesNonExemptEncryption "$(get ITSAppUsesNonExemptEncryption)" false
+          # App Store upload needs the icon in the asset catalog
+          expect CFBundleIconName "$(get CFBundleIconName)" AppIcon
           [ -f "$APP/PrivacyInfo.xcprivacy" ] || { echo "::error::PrivacyInfo.xcprivacy がない"; fail=1; }
           # libgit2 is linked statically: no frameworks to embed
           if [ -d "$APP/Frameworks" ]; then echo "::error::Frameworks: $(ls "$APP/Frameworks")"; fail=1; fi
