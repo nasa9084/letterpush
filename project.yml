@@ -19,6 +19,9 @@ targets:
       - path: Sources
       - path: Apps/Letterpush/PrivacyInfo.xcprivacy
         buildPhase: resources
+      # Written by scripts/build-libgit2.sh; shown in Settings > Licenses
+      - path: Vendor/libgit2-COPYING
+        buildPhase: resources
     dependencies:
       # libgit2, built by scripts/build-libgit2.sh. Static, so nothing is embedded
       - framework: Vendor/Clibgit2.xcframework

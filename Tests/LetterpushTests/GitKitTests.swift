@@ -53,21 +53,33 @@ final class FetchAndCommitTests: XCTestCase {
         var lines: [String] = []
         let sync = RemoteSync(local: local, client: client) { lines.append($0) }
 
-        let tips = try await sync.fetch(branches: ["main"])
-        let tip = try XCTUnwrap(tips["main"])
+        let fetched = try await sync.fetch(branches: ["main"])
+        let tip = try XCTUnwrap(fetched.tips["main"])
+        XCTAssertEqual(fetched.refs.defaultBranch, "main")
         print("EXP fetch:", lines)
         XCTAssertEqual(local.referenceTarget("refs/remotes/origin/main"), tip)
 
-        let counts = try local.blobCounts(commit: tip)
-        print("EXP files=\(counts.files) missing=\(counts.missing)")
-        XCTAssertGreaterThan(counts.files, 500)
-        XCTAssertGreaterThan(counts.missing, 300, "large images should not be downloaded")
+        let files = try local.files(commit: tip).values.filter { !$0.isSubmodule }
+        let missing = files.filter { !local.hasObject($0.blob) }.count
+        print("EXP files=\(files.count) missing=\(missing)")
+        XCTAssertGreaterThan(files.count, 500)
+        XCTAssertGreaterThan(missing, 300, "large images should not be downloaded")
+        XCTAssertNotNil(local.blobData(try XCTUnwrap(files.first { $0.path.hasSuffix("index.md") }).blob), "Markdown is on the device")
+
+        // The site profile is worked out from the repository itself
+        let byPath = try local.files(commit: tip)
+        let detected = ProfileDetector.detect(paths: Array(byPath.keys)) { byPath[$0].flatMap { local.blobData($0.blob) } }
+        print("EXP profile:", detected.profile, detected.guesses)
+        XCTAssertEqual(detected.guesses, [])
+        XCTAssertEqual(detected.profile.siteRoot, "blog.web-apps.tech")
+        XCTAssertEqual(detected.profile.postPath, "content/post/{year}/{slug}/index.md")
+        XCTAssertEqual(detected.profile.coverKey, "cover.image")
 
         let commit = try local.commit(
-            onto: tip,
-            files: [
-                "blog.web-apps.tech/content/post/2026/test/index.md": Data("---\ntitle: test\n---\n".utf8),
-                "blog.web-apps.tech/content/post/2026/test/images/a.jpg": Data(repeating: 7, count: 300_000),
+            parent: tip,
+            changes: [
+                "blog.web-apps.tech/content/post/2026/test/index.md": .write(Data("---\ntitle: test\n---\n".utf8)),
+                "blog.web-apps.tech/content/post/2026/test/images/a.jpg": .write(Data(repeating: 7, count: 300_000)),
             ],
             message: "Test", author: .init(name: "Test", email: "test@example.invalid"))
         XCTAssertTrue(local.hasObject(commit))

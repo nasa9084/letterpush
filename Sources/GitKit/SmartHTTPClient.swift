@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Object ID as 40 hex characters (SHA-1 repositories only).
 typealias ObjectID = String
@@ -39,23 +42,39 @@ struct SmartHTTPClient {
         return try PktLine.parse(data).compactMap(\.text)
     }
 
-    /// Refs under HEAD and refs/heads/ (name → object ID).
-    func listRefs() async throws -> [String: ObjectID] {
+    struct RefList {
+        /// Branch refs and HEAD (name → object ID)
+        var refs: [String: ObjectID]
+        /// The branch HEAD points to ("main"), if the server says
+        var defaultBranch: String?
+
+        /// Branch names (without refs/heads/), sorted
+        var branches: [String] {
+            refs.keys.filter { $0.hasPrefix("refs/heads/") }.map { String($0.dropFirst("refs/heads/".count)) }.sorted()
+        }
+    }
+
+    /// Refs under HEAD and refs/heads/, and where HEAD points.
+    func listRefs() async throws -> RefList {
         var body = Data()
         body.append(PktLine.encode("command=ls-refs\n"))
         body.append(PktLine.encode("agent=\(Self.agent)\n"))
         body.append(PktLine.delimiterPacket)
+        body.append(PktLine.encode("symrefs\n"))
         body.append(PktLine.encode("ref-prefix HEAD\n"))
         body.append(PktLine.encode("ref-prefix refs/heads/\n"))
         body.append(PktLine.flushPacket)
         let data = try await post(service: "git-upload-pack", body: body, protocolV2: true)
-        var refs: [String: ObjectID] = [:]
+        var list = RefList(refs: [:], defaultBranch: nil)
         for line in try PktLine.parse(data).compactMap(\.text) {
             let parts = line.split(separator: " ")
             guard parts.count >= 2 else { continue }
-            refs[String(parts[1])] = String(parts[0])
+            list.refs[String(parts[1])] = String(parts[0])
+            if parts[1] == "HEAD", let target = parts.dropFirst(2).first(where: { $0.hasPrefix("symref-target:refs/heads/") }) {
+                list.defaultBranch = String(target.dropFirst("symref-target:refs/heads/".count))
+            }
         }
-        return refs
+        return list
     }
 
     /// Fetches the objects reachable from `wants` that are not reachable from `haves`.

@@ -43,7 +43,7 @@ final class LocalRepository {
         defer { git_indexer_free(indexer) }
         var stats = git_indexer_progress()
         try pack.withUnsafeBytes { buffer in
-            try check(git_indexer_append(indexer, buffer.baseAddress, buffer.count, &stats), "git_indexer_append")
+            _ = try check(git_indexer_append(indexer, buffer.baseAddress, buffer.count, &stats), "git_indexer_append")
         }
         try check(git_indexer_commit(indexer, &stats), "git_indexer_commit")
         try check(git_odb_refresh(odb), "git_odb_refresh")
@@ -82,51 +82,160 @@ final class LocalRepository {
         return targets
     }
 
-    /// Number of files in the commit's tree, and how many of their blobs are not on the device.
-    func blobCounts(commit id: ObjectID) throws -> (files: Int, missing: Int) {
+    // MARK: Reading trees and blobs
+
+    struct TreeEntry: Equatable {
+        let path: String
+        let blob: ObjectID
+        let mode: UInt32
+
+        var isSubmodule: Bool { mode == GIT_FILEMODE_COMMIT.rawValue }
+    }
+
+    /// Every file (blob or submodule) in the tree of commit `id`, by path.
+    func files(commit id: ObjectID) throws -> [String: TreeEntry] {
         let index = try index(of: id)
         defer { git_index_free(index) }
-        let odb = try objectDatabase()
-        defer { git_odb_free(odb) }
+        var result: [String: TreeEntry] = [:]
         let count = git_index_entrycount(index)
-        var missing = 0
+        result.reserveCapacity(count)
         for position in 0..<count {
             guard var entry = git_index_get_byindex(index, position)?.pointee else { continue }
-            if entry.mode == GIT_FILEMODE_COMMIT.rawValue { continue } // submodule
-            if git_odb_exists(odb, &entry.id) != 1 { missing += 1 }
+            let path = String(cString: entry.path)
+            result[path] = TreeEntry(path: path, blob: Self.string(&entry.id), mode: entry.mode)
         }
-        return (count, missing)
+        return result
+    }
+
+    /// Contents of blob `id`, or nil when it is not on the device (left on the server by the fetch filter).
+    func blobData(_ id: ObjectID) -> Data? {
+        guard var oid = try? Self.oid(id) else { return nil }
+        var blob: OpaquePointer?
+        guard git_blob_lookup(&blob, repo, &oid) == 0 else { return nil }
+        defer { git_blob_free(blob) }
+        let size = Int(git_blob_rawsize(blob))
+        guard size > 0, let content = git_blob_rawcontent(blob) else { return Data() }
+        return Data(bytes: content, count: size)
+    }
+
+    /// The object ID `data` would have as a blob (without storing it).
+    static func blobID(of data: Data) -> ObjectID {
+        _ = libgit2Initialized
+        var oid = git_oid()
+        data.withUnsafeBytes { buffer in
+            _ = git_odb_hash(&oid, buffer.baseAddress, buffer.count, GIT_OBJECT_BLOB)
+        }
+        return string(&oid)
+    }
+
+    struct CommitInfo {
+        let id: ObjectID
+        let parents: [ObjectID]
+        let message: String
+        let author: Author
+        let authorTime: Date
+        let authorOffsetMinutes: Int32
+    }
+
+    func commitInfo(_ id: ObjectID) throws -> CommitInfo {
+        var oid = try Self.oid(id)
+        var commit: OpaquePointer?
+        try check(git_commit_lookup(&commit, repo, &oid), "git_commit_lookup")
+        defer { git_commit_free(commit) }
+        var parents: [ObjectID] = []
+        for position in 0..<git_commit_parentcount(commit) {
+            if var parent = git_commit_parent_id(commit, position)?.pointee { parents.append(Self.string(&parent)) }
+        }
+        let signature = git_commit_author(commit)!.pointee
+        return CommitInfo(
+            id: id, parents: parents,
+            message: String(cString: git_commit_message(commit)),
+            author: Author(name: String(cString: signature.name), email: String(cString: signature.email)),
+            authorTime: Date(timeIntervalSince1970: TimeInterval(signature.when.time)),
+            authorOffsetMinutes: signature.when.offset)
+    }
+
+    // MARK: History
+
+    /// Commits reachable from `tip` but not from `hiding`, oldest first.
+    func commits(from tip: ObjectID, hiding: [ObjectID]) throws -> [ObjectID] {
+        var walk: OpaquePointer?
+        try check(git_revwalk_new(&walk, repo), "git_revwalk_new")
+        defer { git_revwalk_free(walk) }
+        try check(git_revwalk_sorting(walk, GIT_SORT_TOPOLOGICAL.rawValue | GIT_SORT_REVERSE.rawValue), "git_revwalk_sorting")
+        var tipOID = try Self.oid(tip)
+        try check(git_revwalk_push(walk, &tipOID), "git_revwalk_push")
+        for hidden in hiding where hidden != zeroObjectID && hasObject(hidden) {
+            var oid = try Self.oid(hidden)
+            try check(git_revwalk_hide(walk, &oid), "git_revwalk_hide")
+        }
+        var result: [ObjectID] = []
+        var oid = git_oid()
+        while git_revwalk_next(&oid, walk) == 0 { result.append(Self.string(&oid)) }
+        return result
+    }
+
+    /// Whether `descendant` has `ancestor` in its history (or is it).
+    func isAncestor(_ ancestor: ObjectID, of descendant: ObjectID) throws -> Bool {
+        if ancestor == descendant { return true }
+        var a = try Self.oid(ancestor)
+        var d = try Self.oid(descendant)
+        return try check(git_graph_descendant_of(repo, &d, &a), "git_graph_descendant_of") == 1
+    }
+
+    func mergeBase(_ one: ObjectID, _ two: ObjectID) throws -> ObjectID? {
+        var a = try Self.oid(one)
+        var b = try Self.oid(two)
+        var out = git_oid()
+        let code = git_merge_base(&out, repo, &a, &b)
+        if code == GIT_ENOTFOUND.rawValue { return nil }
+        try check(code, "git_merge_base")
+        return Self.string(&out)
     }
 
     // MARK: Commit
 
-    struct Author {
+    struct Author: Equatable, Codable {
         var name: String
         var email: String
     }
 
-    /// Creates a commit whose parent is `parent` and whose tree is the parent's tree with `files` added or replaced
-    /// (path → contents). Only the new blobs and the trees on their paths are written; missing blobs are never read.
-    func commit(onto parent: ObjectID, files: [String: Data], message: String, author: Author) throws -> ObjectID {
-        var parentOID = try Self.oid(parent)
-        var parentCommit: OpaquePointer?
-        try check(git_commit_lookup(&parentCommit, repo, &parentOID), "git_commit_lookup")
-        defer { git_commit_free(parentCommit) }
+    /// One change to a commit's tree
+    enum Change: Equatable {
+        /// Store these contents at the path
+        case write(Data)
+        /// Point the path at an existing blob (used when replaying commits; the blob may be missing locally)
+        case blob(ObjectID, mode: UInt32)
+        case delete
+    }
 
-        let index = try index(of: parent)
+    /// Creates a commit on top of `parent` (nil for a root commit) whose tree is the parent's tree with `changes`
+    /// applied. Only new blobs and the trees on their paths are written; missing blobs are never read.
+    /// `authorTime` keeps the original time when replaying a commit (the committer time is always now).
+    func commit(parent: ObjectID?, changes: [String: Change], message: String, author: Author,
+                authorTime: (date: Date, offsetMinutes: Int32)? = nil) throws -> ObjectID {
+        let index: OpaquePointer
+        if let parent {
+            index = try self.index(of: parent)
+        } else {
+            var empty: OpaquePointer?
+            try check(git_index_new(&empty), "git_index_new")
+            index = empty!
+        }
         defer { git_index_free(index) }
-        for (filePath, contents) in files {
-            var blob = git_oid()
-            try contents.withUnsafeBytes { buffer in
-                try check(git_blob_create_from_buffer(&blob, repo, buffer.baseAddress, buffer.count), "git_blob_create_from_buffer")
-            }
-            var entry = git_index_entry()
-            entry.mode = GIT_FILEMODE_BLOB.rawValue
-            entry.id = blob
-            entry.file_size = UInt32(clamping: contents.count)
-            try filePath.withCString { cPath in
-                entry.path = cPath
-                try check(git_index_add(index, &entry), "git_index_add")
+        for (filePath, change) in changes {
+            switch change {
+            case let .write(contents):
+                var blob = git_oid()
+                try contents.withUnsafeBytes { buffer in
+                    _ = try check(git_blob_create_from_buffer(&blob, repo, buffer.baseAddress, buffer.count), "git_blob_create_from_buffer")
+                }
+                try add(to: index, path: filePath, oid: blob, mode: GIT_FILEMODE_BLOB.rawValue, size: contents.count)
+            case let .blob(id, mode):
+                try add(to: index, path: filePath, oid: try Self.oid(id), mode: mode, size: 0)
+            case .delete:
+                let code = git_index_remove_bypath(index, filePath)
+                if code != GIT_ENOTFOUND.rawValue { try check(code, "git_index_remove_bypath") }
             }
         }
         var treeOID = git_oid()
@@ -135,18 +244,45 @@ final class LocalRepository {
         try check(git_tree_lookup(&tree, repo, &treeOID), "git_tree_lookup")
         defer { git_tree_free(tree) }
 
-        var signature: UnsafeMutablePointer<git_signature>?
-        try check(git_signature_now(&signature, author.name, author.email), "git_signature_now")
-        defer { git_signature_free(signature) }
+        var committer: UnsafeMutablePointer<git_signature>?
+        try check(git_signature_now(&committer, author.name, author.email), "git_signature_now")
+        defer { git_signature_free(committer) }
+        var authorSignature: UnsafeMutablePointer<git_signature>?
+        if let authorTime {
+            try check(git_signature_new(&authorSignature, author.name, author.email,
+                                        git_time_t(authorTime.date.timeIntervalSince1970), Int32(authorTime.offsetMinutes)),
+                      "git_signature_new")
+        } else {
+            try check(git_signature_now(&authorSignature, author.name, author.email), "git_signature_now")
+        }
+        defer { git_signature_free(authorSignature) }
+
+        var parentCommit: OpaquePointer?
+        if let parent {
+            var parentOID = try Self.oid(parent)
+            try check(git_commit_lookup(&parentCommit, repo, &parentOID), "git_commit_lookup")
+        }
+        defer { if parentCommit != nil { git_commit_free(parentCommit) } }
 
         var commitOID = git_oid()
-        var parents: [OpaquePointer?] = [parentCommit]
+        var parents: [OpaquePointer?] = parentCommit.map { [$0] } ?? []
         try parents.withUnsafeMutableBufferPointer { buffer in
-            try check(git_commit_create(&commitOID, repo, nil, UnsafePointer(signature), UnsafePointer(signature), nil, message, tree, 1,
-                                    buffer.baseAddress),
+            _ = try check(git_commit_create(&commitOID, repo, nil, UnsafePointer(authorSignature), UnsafePointer(committer), nil,
+                                        message, tree, buffer.count, buffer.baseAddress),
                       "git_commit_create")
         }
         return Self.string(&commitOID)
+    }
+
+    /// Paths whose entry differs between two commits' trees (`old` nil for a root commit), with the new entry
+    /// (nil when deleted). Compares object IDs only: blob contents are never read.
+    func changes(from old: ObjectID?, to new: ObjectID) throws -> [String: TreeEntry?] {
+        let before = try old.map { try files(commit: $0) } ?? [:]
+        let after = try files(commit: new)
+        var result: [String: TreeEntry?] = [:]
+        for (path, entry) in after where before[path] != entry { result[path] = .some(entry) }
+        for path in before.keys where after[path] == nil { result[path] = .some(nil) }
+        return result
     }
 
     // MARK: Push
@@ -176,6 +312,17 @@ final class LocalRepository {
     }
 
     // MARK: Helpers
+
+    private func add(to index: OpaquePointer, path filePath: String, oid: git_oid, mode: UInt32, size: Int) throws {
+        var entry = git_index_entry()
+        entry.mode = mode
+        entry.id = oid
+        entry.file_size = UInt32(clamping: size)
+        try filePath.withCString { cPath in
+            entry.path = cPath
+            try check(git_index_add(index, &entry), "git_index_add")
+        }
+    }
 
     private func objectDatabase() throws -> OpaquePointer {
         var odb: OpaquePointer?
