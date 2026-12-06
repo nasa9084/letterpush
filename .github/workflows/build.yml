@@ -1,0 +1,84 @@
+name: Build
+
+# Build the app (unsigned) and run the tests on a simulator. Nothing is published from here
+# (distribution is TestFlight only: testflight.yml)
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # libgit2 takes a few minutes to build; reuse it until the build script changes
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: Vendor
+          key: libgit2-${{ hashFiles('scripts/build-libgit2.sh') }}
+
+      - name: Set up Xcode, libgit2 and the project
+        run: .github/scripts/setup.sh
+
+      - name: Build (unsigned)
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          xcodebuild \
+            -project Letterpush.xcodeproj \
+            -scheme Letterpush \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CURRENT_PROJECT_VERSION="$RUN_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | grep -E '(error|warning:|BUILD)' || true
+          test -d build/Build/Products/Release-iphoneos/Letterpush.app
+
+      - name: Check the built app
+        run: |
+          APP=build/Build/Products/Release-iphoneos/Letterpush.app
+          get() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Info.plist" 2>/dev/null; }
+          fail=0
+          expect() { if [ "$2" != "$3" ]; then echo "::error::$1: 「$3」のはずが「$2」"; fail=1; fi; }
+          expect CFBundleIdentifier "$(get CFBundleIdentifier)" tech.web-apps.letterpush
+          expect CFBundleDisplayName "$(get CFBundleDisplayName)" Letterpush
+          expect UIDeviceFamily:0 "$(get UIDeviceFamily:0)" 1
+          expect UIDeviceFamily:1 "$(get UIDeviceFamily:1)" ""
+          expect ITSAppUsesNonExemptEncryption "$(get ITSAppUsesNonExemptEncryption)" false
+          [ -f "$APP/PrivacyInfo.xcprivacy" ] || { echo "::error::PrivacyInfo.xcprivacy がない"; fail=1; }
+          # libgit2 is linked statically: no frameworks to embed
+          if [ -d "$APP/Frameworks" ]; then echo "::error::Frameworks: $(ls "$APP/Frameworks")"; fail=1; fi
+          if otool -L "$APP/Letterpush" | grep -q '@rpath'; then echo "::error::links an @rpath library"; fail=1; fi
+          exit $fail
+
+      - name: Test (simulator)
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '
+            [.devices | to_entries[] | select(.key | contains("iOS")) ]
+            | sort_by(.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | [(.a | tonumber), (.b | tonumber)])
+            | last | .value | map(select(.name | startswith("iPhone"))) | first | .udid')
+          set -o pipefail
+          xcodebuild \
+            -project Letterpush.xcodeproj \
+            -scheme Letterpush \
+            -destination "id=$UDID" \
+            -derivedDataPath build-test \
+            test 2>&1 | grep -E '(Test Case|EXP|error|failed|passed|TEST)'

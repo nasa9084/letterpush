@@ -1,0 +1,61 @@
+name: Letterpush
+options:
+  bundleIdPrefix: tech.web-apps.letterpush
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    SWIFT_VERSION: "5.0"
+    # Apple Developer Program team ID (not a secret). Used only to sign for the App Store (.github/workflows/testflight.yml)
+    APP_STORE_TEAM_ID: "N39449B642"
+targets:
+  Letterpush:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Apps/Letterpush/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      # libgit2, built by scripts/build-libgit2.sh. Static, so nothing is embedded
+      - framework: Vendor/Clibgit2.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.web-apps.letterpush
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APP_STORE_TEAM_ID)
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Letterpush
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        TARGETED_DEVICE_FAMILY: "1"
+        # Only HTTPS through URLSession (exempt), so no export-compliance question in App Store Connect
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+
+  # Tests of the git layer. Hosted in the app so they run with the real libgit2 build
+  LetterpushTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/LetterpushTests
+    dependencies:
+      - target: Letterpush
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.web-apps.letterpush.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Letterpush:
+    build:
+      targets:
+        Letterpush: all
+        LetterpushTests: [test]
+    test:
+      targets:
+        - LetterpushTests
+    archive:
+      config: Release

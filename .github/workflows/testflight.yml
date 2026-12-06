@@ -1,0 +1,228 @@
+name: Upload to TestFlight
+
+# Sign for the App Store and upload to TestFlight. Manual runs only (Run workflow in the Actions tab).
+# Never runs on pull_request or push. If a branch other than main is selected, the job is skipped.
+#
+# Prerequisites (if any is missing, the job does nothing and ends):
+#   - APP_STORE_TEAM_ID in project.yml (team ID)
+#   - Three secrets in the GitHub Environment "testflight"
+#       ASC_KEY_ID      Key ID of the App Store Connect API key
+#       ASC_ISSUER_ID   Issuer ID shown on the same page
+#       ASC_KEY_P8      Contents of the downloaded AuthKey_XXXXXXXXXX.p8 (all lines)
+#   - The App ID tech.web-apps.letterpush and its app record exist in App Store Connect
+
+on:
+  workflow_dispatch:
+
+# Grant no permissions by default
+permissions: {}
+
+concurrency:
+  # Upload one at a time (so runs do not compete for the same build number)
+  group: testflight
+  cancel-in-progress: false
+
+env:
+  # Same version as the unsigned build
+  MARKETING_VERSION: "0.1"
+  # Build number = run_number + offset. A re-run (run_attempt > 1) reuses the number and is rejected
+  # if the first attempt already uploaded: start a new run instead
+  BUILD_NUMBER_OFFSET: "0"
+  SCHEME: Letterpush
+
+jobs:
+  upload:
+    # Only this job can see the secrets. Run from main only
+    if: github.ref == 'refs/heads/main'
+    runs-on: xcode-27
+    # Keep the secrets in the "testflight" Environment (not repository-wide secrets).
+    # Restrict the Environment to the main branch in its settings
+    environment: testflight
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # Only check that the secrets and the team ID are present (never print their values). If anything is missing, skip the rest
+      - name: Check signing settings
+        id: ready
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$ASC_KEY_ID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$ASC_KEY_P8" ] || missing="$missing ASC_KEY_P8"
+          team=$(sed -n 's/^ *APP_STORE_TEAM_ID: *"\{0,1\}\([A-Z0-9]*\)"\{0,1\} *$/\1/p' project.yml | head -1)
+          [ -n "$team" ] || missing="$missing APP_STORE_TEAM_ID(project.yml)"
+          if [ -n "$missing" ]; then
+            echo "::notice::TestFlight へは送らない。足りないもの:$missing"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            echo "team=$team" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Same as build.yml (libgit2 from the cache, or built here). Runs before any secret is passed in
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          path: Vendor
+          key: libgit2-${{ hashFiles('scripts/build-libgit2.sh') }}
+
+      - name: Set up Xcode, libgit2 and the project
+        if: steps.ready.outputs.ok == 'true'
+        run: .github/scripts/setup.sh
+
+      # Archive WITHOUT signing. With automatic signing, `xcodebuild archive` signs with an "Apple Development"
+      # identity; a fresh runner has no private key for it, so xcodebuild created a new development certificate
+      # ("Created via API") on every run until the account limit was reached. Overriding CODE_SIGN_IDENTITY with
+      # "Apple Distribution" is not an option: automatic signing rejects it as a conflicting identity.
+      # Only the export (last step) signs, with the cloud-managed distribution certificate.
+      # No secrets here: archiving does not need the API key, and package code is compiled in this step
+      - name: Archive (unsigned)
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          TEAM_ID: ${{ steps.ready.outputs.team }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          BUILD_NUMBER=$((RUN_NUMBER + BUILD_NUMBER_OFFSET))
+          work="$RUNNER_TEMP/testflight-$SCHEME"
+          rm -rf "$work"
+          mkdir -p "$work"
+          common=(-project Letterpush.xcodeproj
+                  -scheme "$SCHEME"
+                  -configuration Release
+                  -destination 'generic/platform=iOS'
+                  DEVELOPMENT_TEAM="$TEAM_ID"
+                  MARKETING_VERSION="$MARKETING_VERSION"
+                  CURRENT_PROJECT_VERSION="$BUILD_NUMBER")
+          xcodebuild "${common[@]}" \
+            -archivePath "$work/$SCHEME.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+          # Resolved build settings of every target in the project (used to find each bundle's entitlements).
+          # Not per scheme: -scheme -showBuildSettings lists only the scheme's own build targets, not the
+          # dependencies it embeds (e.g. app extensions). -destination is for scheme builds only, so use -sdk.
+          # Test targets are listed too; they have their own bundle IDs, so they never match a bundle in the archive
+          xcodebuild -project Letterpush.xcodeproj \
+            -alltargets \
+            -configuration Release \
+            -sdk iphoneos \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            -showBuildSettings -json > "$work/build-settings.json"
+
+      # The export keeps only the entitlements already present in each bundle's signature, so an unsigned
+      # bundle would lose e.g. its App Group. Sign every bundle ad hoc (no certificate) with its own target's
+      # entitlements, nested code first. The export then re-signs everything for distribution
+      - name: Ad-hoc sign the archive with its entitlements
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/testflight-$SCHEME"
+          mkdir -p "$work/entitlements"
+          shopt -s nullglob
+          apps=("$work/$SCHEME.xcarchive/Products/Applications/"*.app)
+          if [ "${#apps[@]}" -ne 1 ]; then
+            echo "::error::Expected one app in the archive, found ${#apps[@]}"
+            exit 1
+          fi
+          # -depth lists children before their parent, so nested code is signed before the bundle containing it
+          find "${apps[0]}" -depth \( -name '*.app' -o -name '*.appex' -o -name '*.framework' -o -name '*.dylib' \) -print0 |
+          while IFS= read -r -d '' bundle; do
+            name=$(basename "$bundle")
+            case "$name" in
+              *.framework|*.dylib)
+                codesign --force --sign - --timestamp=none "$bundle"
+                continue ;;
+            esac
+            id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$bundle/Info.plist")
+            # Build settings of the one target that produces this bundle (fails if none or several match)
+            jq -e --arg id "$id" '
+              [.[].buildSettings | select(.PRODUCT_BUNDLE_IDENTIFIER == $id)] | unique_by(.TARGET_NAME)
+              | if length == 1 then .[0] else error("no single target builds \($id)") end
+            ' "$work/build-settings.json" > "$work/target.json"
+            src_ent=$(jq -r '.CODE_SIGN_ENTITLEMENTS // ""' "$work/target.json")
+            if [ -z "$src_ent" ]; then
+              echo "$name ($id): no entitlements"
+              codesign --force --sign - --timestamp=none "$bundle"
+              continue
+            fi
+            case "$src_ent" in
+              /*) ;;
+              *) src_ent="$(jq -r .SRCROOT "$work/target.json")/$src_ent" ;;
+            esac
+            # Expand $(VAR) and ${VAR} with the target's build settings, as Xcode does when it signs
+            ent="$work/entitlements/$name.entitlements"
+            jq -nr --slurpfile settings "$work/target.json" --rawfile text "$src_ent" '
+              $settings[0] as $s
+              | $text | gsub("\\$[({](?<n>[A-Za-z0-9_]+)[)}]"; $s[.n] // error("undefined build setting \(.n)"))
+            ' > "$ent"
+            if grep -q '\$[({]' "$ent"; then
+              echo "::error::Unexpanded build setting left in $ent"
+              exit 1
+            fi
+            plutil -lint "$ent"
+            codesign --force --sign - --timestamp=none --entitlements "$ent" "$bundle"
+            # Check that the signature carries exactly these entitlements
+            codesign -d --xml --entitlements "$work/actual.plist" "$bundle"
+            if [ "$(plutil -convert json -o - "$ent" | jq -S .)" != "$(plutil -convert json -o - "$work/actual.plist" | jq -S .)" ]; then
+              echo "::error::Entitlements of $name differ from $src_ent"
+              exit 1
+            fi
+            echo "$name ($id): $(plutil -convert json -o - "$ent")"
+          done
+          codesign --verify --deep --strict "${apps[0]}"
+
+      # Sign with the cloud-managed Apple Distribution certificate (method app-store-connect) and upload.
+      # Exporting for App Store Connect never uses a development certificate; xcodebuild creates the App Store profiles.
+      # The certificate private key never reaches this machine. The API key exists only in this step
+      # (nothing is compiled here) and is removed when it ends
+      - name: Sign and upload
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          TEAM_ID: ${{ steps.ready.outputs.team }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          BUILD_NUMBER=$((RUN_NUMBER + BUILD_NUMBER_OFFSET))
+          work="$RUNNER_TEMP/testflight-$SCHEME"
+          trap 'rm -rf "$work"' EXIT
+          ( umask 077; printf '%s\n' "$ASC_KEY_P8" > "$work/AuthKey.p8" )
+
+          # destination=upload exports and uploads to App Store Connect in one go
+          cat > "$work/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+
+          xcodebuild -exportArchive \
+            -archivePath "$work/$SCHEME.xcarchive" \
+            -exportOptionsPlist "$work/ExportOptions.plist" \
+            -exportPath "$work/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$work/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+          echo "### $SCHEME $MARKETING_VERSION ($BUILD_NUMBER) を TestFlight へ送った" >> "$GITHUB_STEP_SUMMARY"
