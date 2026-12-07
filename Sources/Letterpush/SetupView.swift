@@ -11,76 +11,113 @@ struct SetupView: View {
     @State private var error: String?
     @State private var connection: AppModel.Connection?
 
+    /// The token is asked on its own step: with the URL field on the same screen, iOS may take the URL field for the
+    /// password's user name and then offers only the system keyboard there.
+    @State private var askingToken = false
+
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField("https://github.com/owner/repo", text: $url)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.URL)
-                        // Says this is a URL, not the user name of the token field below: iOS offers only
-                        // the system keyboard for a field it takes to be a user name
-                        .textContentType(.URL)
-                        .accessibilityIdentifier("setup-url")
-                } header: {
-                    Text("リポジトリの URL")
-                }
-                Section {
-                    SecureField("トークン", text: $token)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .accessibilityIdentifier("setup-token")
-                } header: {
-                    Text("アクセストークン")
-                } footer: {
-                    Text("GitHub の fine-grained personal access token（このリポジトリの Contents: Read and write）。この端末のキーチェーンにだけ保存します。")
-                }
-                Section {
-                    TextField("名前", text: $name)
-                        .textContentType(.name)
-                        .accessibilityIdentifier("setup-name")
-                    TextField("メールアドレス", text: $email)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.emailAddress)
-                        .accessibilityIdentifier("setup-email")
-                } header: {
-                    Text("commit の名前とメール")
-                }
-                if let error {
-                    Section {
-                        Text(error).foregroundStyle(.red)
-                    }
-                }
-                Section {
-                    Button {
-                        Task { await connect() }
-                    } label: {
-                        HStack {
-                            Text("つなぐ")
-                            if connecting {
-                                Spacer()
-                                ProgressView()
-                            }
-                        }
-                    }
-                    .disabled(connecting || !isFilled)
-                    .accessibilityIdentifier("setup-connect")
-                } footer: {
-                    if connecting { Text("リポジトリを取得しています。大きな画像はサーバに残し、記事と小さなファイルだけを取ります。") }
+                if askingToken {
+                    tokenStep
+                } else {
+                    repositoryStep
                 }
             }
-            .navigationTitle("Letterpush")
+            .navigationTitle(askingToken ? "アクセストークン" : "Letterpush")
+            .navigationBarTitleDisplayMode(askingToken ? .inline : .automatic)
+            .toolbar {
+                if askingToken {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("戻る") {
+                            askingToken = false
+                            error = nil
+                        }
+                        .disabled(connecting)
+                    }
+                }
+            }
             .navigationDestination(item: $connection) { connection in
                 ProfileReviewView(connection: connection, token: token.trimmingCharacters(in: .whitespacesAndNewlines))
             }
         }
     }
 
+    @ViewBuilder private var repositoryStep: some View {
+        Section {
+            TextField("https://github.com/owner/repo", text: $url)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.URL)
+                .textContentType(.URL)
+                .accessibilityIdentifier("setup-url")
+        } header: {
+            Text("リポジトリの URL")
+        }
+        Section {
+            TextField("名前", text: $name)
+                .textContentType(.name)
+                .accessibilityIdentifier("setup-name")
+            TextField("メールアドレス", text: $email)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.emailAddress)
+                .textContentType(.emailAddress)
+                .accessibilityIdentifier("setup-email")
+        } header: {
+            Text("commit の名前とメール")
+        }
+        Section {
+            Button("次へ") { askingToken = true }
+                .disabled(!isRepositoryFilled)
+                .accessibilityIdentifier("setup-next")
+        }
+    }
+
+    @ViewBuilder private var tokenStep: some View {
+        Section {
+            LabeledContent("リポジトリ") {
+                Text(parsedURL?.absoluteString ?? url).font(.caption.monospaced()).lineLimit(2)
+            }
+        }
+        Section {
+            SecureField("トークン", text: $token)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("setup-token")
+        } footer: {
+            Text("GitHub の fine-grained personal access token（このリポジトリの Contents: Read and write）。この端末のキーチェーンにだけ保存します。")
+        }
+        if let error {
+            Section {
+                Text(error).foregroundStyle(.red)
+            }
+        }
+        Section {
+            Button {
+                Task { await connect() }
+            } label: {
+                HStack {
+                    Text("つなぐ")
+                    if connecting {
+                        Spacer()
+                        ProgressView()
+                    }
+                }
+            }
+            .disabled(connecting || !isFilled)
+            .accessibilityIdentifier("setup-connect")
+        } footer: {
+            if connecting { Text("リポジトリを取得しています。大きな画像はサーバに残し、記事と小さなファイルだけを取ります。") }
+        }
+    }
+
+    private var isRepositoryFilled: Bool {
+        parsedURL != nil && !name.trimmingCharacters(in: .whitespaces).isEmpty && email.contains("@")
+    }
+
     private var isFilled: Bool {
-        parsedURL != nil && !token.trimmingCharacters(in: .whitespaces).isEmpty
-            && !name.trimmingCharacters(in: .whitespaces).isEmpty && email.contains("@")
+        isRepositoryFilled && !token.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     private var parsedURL: URL? {
