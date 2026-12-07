@@ -1,0 +1,62 @@
+import XCTest
+
+/// Takes the App Store screenshots. The app is launched with a made-up blog (DemoData, Debug builds only), kept on
+/// the device with no server. The workflow fixes the status bar before this runs. Each screenshot is kept as an
+/// attachment of the result bundle
+final class ScreenshotTests: XCTestCase {
+    private let app = XCUIApplication()
+
+    func testTakeScreenshots() {
+        continueAfterFailure = false
+        app.launchArguments = ["-LetterpushDemoData", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launch()
+
+        // 1. The posts: a draft being written and an unpushed fix at the top
+        XCTAssertTrue(app.buttons["new-post"].waitForExistence(timeout: 30), "記事一覧が出ない")
+        XCTAssertTrue(app.staticTexts["iPhone だけでブログを書く"].firstMatch.waitForExistence(timeout: 15), "デモの記事が出ない")
+        sleep(1)
+        snapshot("01-posts")
+
+        // 2. The editor with the draft
+        app.staticTexts["iPhone だけでブログを書く"].firstMatch.tap()
+        XCTAssertTrue(app.textViews["editor-body"].waitForExistence(timeout: 15), "エディタが出ない")
+        sleep(1)
+        snapshot("02-editor")
+
+        // 3. The post's info (front matter)
+        app.descendants(matching: .any)["post-header"].firstMatch.tap()
+        XCTAssertTrue(app.textViews["info-title"].firstMatch.waitForExistence(timeout: 10)
+            || app.textFields["info-title"].firstMatch.waitForExistence(timeout: 5), "記事の情報が出ない")
+        sleep(1)
+        snapshot("03-info")
+
+        // 4. Choosing tags from the ones the blog uses
+        app.buttons["info-tags"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["料理"].firstMatch.waitForExistence(timeout: 10), "タグの一覧が出ない")
+        sleep(1)
+        snapshot("04-tags")
+        app.navigationBars["タグ"].buttons.firstMatch.tap()
+        let done = app.buttons["完了"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        done.tap()
+
+        // 5. Commit and push, with what happens before the push
+        let menu = app.buttons["editor-menu"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        menu.tap()
+        let changes = app.buttons["変更と commit"].firstMatch
+        XCTAssertTrue(changes.waitForExistence(timeout: 5))
+        changes.tap()
+        XCTAssertTrue(app.buttons["commit-and-push"].firstMatch.waitForExistence(timeout: 10), "変更の画面が出ない")
+        sleep(1)
+        snapshot("05-commit")
+    }
+
+    /// The main display only (the iPhone Duo simulator boots folded; its inner display cannot be captured)
+    private func snapshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

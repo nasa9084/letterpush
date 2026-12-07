@@ -52,6 +52,18 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: tech.web-apps.letterpush.tests
         GENERATE_INFOPLIST_FILE: YES
+  # Takes the App Store screenshots with a made-up blog (.github/workflows/screenshots.yml; run by hand)
+  ScreenshotUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Tests/Screenshots
+    dependencies:
+      - target: Letterpush
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.web-apps.letterpush.tests.screenshots
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Letterpush:
     build:
@@ -63,3 +75,14 @@ schemes:
         - LetterpushTests
     archive:
       config: Release
+
+  # App Store screenshots (Debug build of Letterpush launched with -LetterpushDemoData)
+  Screenshots:
+    build:
+      targets:
+        Letterpush: all
+        ScreenshotUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - ScreenshotUITests

@@ -2,7 +2,14 @@ import SwiftUI
 
 @main
 struct LetterpushApp: App {
-    @State private var model = AppModel()
+    @State private var model: AppModel
+
+    init() {
+        #if DEBUG
+        DemoData.install()
+        #endif
+        _model = State(initialValue: AppModel())
+    }
 
     var body: some Scene {
         WindowGroup {

@@ -1,0 +1,66 @@
+name: Screenshots
+
+# Takes the App Store screenshots with a made-up blog; the images are in the "screenshots-medium" and
+# "screenshots-large" artifacts (App Store Connect requires the medium display set).
+# Runs by hand, and on PRs that change the screenshot setup itself
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - Tests/Screenshots/**
+      - Sources/Letterpush/DemoData.swift
+      - .github/scripts/take-screenshots.sh
+      - .github/workflows/screenshots.yml
+
+permissions: {}
+
+jobs:
+  screenshots:
+    name: screenshots (${{ matrix.display }})
+    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # "iPhone with Dynamic Island (medium display)", the set App Store Connect requires (1206 x 2622 on the 17 Pro)
+          - display: medium
+            device: "Pro$"
+          # "iPhone with Dynamic Island (large display)" (1320 x 2868 on the 17 Pro Max)
+          - display: large
+            device: "Pro Max$"
+          # iPhone Duo, outer display only (1398 x 2034). The simulator cannot be unfolded from CI, so the inner
+          # display (2007 x 2853) is not captured. Optional until 2027-04
+          - display: duo
+            device: "Duo$"
+    permissions:
+      contents: read
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # Same as build.yml: libgit2 from the cache, or built here
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: Vendor
+          key: libgit2-${{ hashFiles('scripts/build-libgit2.sh') }}
+
+      - name: Set up Xcode, libgit2 and the project
+        run: .github/scripts/setup.sh
+
+      - name: Take the screenshots
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: .github/scripts/take-screenshots.sh "$DEVICE"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: screenshots-${{ matrix.display }}
+          path: build/screenshots/*.png
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: screenshots-result-${{ matrix.display }}
+          path: build/*.xcresult

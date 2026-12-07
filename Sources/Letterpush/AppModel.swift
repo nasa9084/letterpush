@@ -273,9 +273,9 @@ final class AppModel {
             ?? FileManager.default.temporaryDirectory
     }
 
-    private static var configURL: URL { supportDirectory.appendingPathComponent("repository.json") }
+    static var configURL: URL { supportDirectory.appendingPathComponent("repository.json") }
 
-    private static func directory(for id: UUID) -> URL {
+    static func directory(for id: UUID) -> URL {
         supportDirectory.appendingPathComponent("Repositories/\(id.uuidString)", isDirectory: true)
     }
 
