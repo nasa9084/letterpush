@@ -19,6 +19,9 @@ struct SetupView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
+                        // Says this is a URL, not the user name of the token field below: iOS offers only
+                        // the system keyboard for a field it takes to be a user name
+                        .textContentType(.URL)
                         .accessibilityIdentifier("setup-url")
                 } header: {
                     Text("リポジトリの URL")
