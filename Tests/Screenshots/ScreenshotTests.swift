@@ -35,7 +35,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["料理"].firstMatch.waitForExistence(timeout: 10), "タグの一覧が出ない")
         sleep(1)
         snapshot("04-tags")
-        app.navigationBars["タグ"].buttons.firstMatch.tap()
+        goBack()
         let done = app.buttons["完了"].firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         done.tap()
@@ -50,6 +50,19 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["commit-and-push"].firstMatch.waitForExistence(timeout: 10), "変更の画面が出ない")
         sleep(1)
         snapshot("05-commit")
+    }
+
+    /// The system back button. On the iPhone Duo outer display it sits beside the status area, not in a navigation bar
+    private func goBack() {
+        let inBar = app.navigationBars["タグ"].buttons.firstMatch
+        if inBar.exists {
+            inBar.tap()
+        } else {
+            let back = app.buttons.matching(NSPredicate(format: "label IN %@ OR identifier == %@", ["記事の情報", "戻る", "Back"], "BackButton")).firstMatch
+            XCTAssertTrue(back.waitForExistence(timeout: 5), "戻るボタンが見つからない")
+            back.tap()
+        }
+        sleep(1)
     }
 
     /// The main display only (the iPhone Duo simulator boots folded; its inner display cannot be captured)
