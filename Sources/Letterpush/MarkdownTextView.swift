@@ -74,13 +74,50 @@ final class EditorController {
     }
 }
 
+/// A UITextView that lays out TextKit 2's viewport again when its size changes or the app becomes active.
+///
+/// TextKit 2 lays out only the text in the visible viewport. When the keyboard closes while another app
+/// in Split View has focus, SwiftUI grows the text view back without any scroll or edit, and the part the
+/// keyboard covered sometimes stays blank until the user scrolls.
+final class ViewportRefreshingTextView: UITextView {
+    private var laidOutSize: CGSize = .zero
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.size != laidOutSize else { return }
+        laidOutSize = bounds.size
+        layoutViewportOnNextRunLoop()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        NotificationCenter.default.removeObserver(self, name: UIScene.didActivateNotification, object: nil)
+        guard let scene = window?.windowScene else { return }
+        NotificationCenter.default.addObserver(self, selector: #selector(sceneDidActivate),
+                                               name: UIScene.didActivateNotification, object: scene)
+    }
+
+    @objc private func sceneDidActivate() {
+        setNeedsLayout()
+        layoutViewportOnNextRunLoop()
+    }
+
+    /// Deferred so that it runs after the current layout pass (SwiftUI's resize, content inset and offset
+    /// adjustments) has finished; a viewport laid out in the middle of it can end up stale.
+    private func layoutViewportOnNextRunLoop() {
+        DispatchQueue.main.async { [weak self] in
+            self?.textLayoutManager?.textViewportLayoutController.layoutViewport()
+        }
+    }
+}
+
 /// The body editor: a UITextView, so Japanese input (marked text) and the keyboard accessory bar work natively.
 struct MarkdownTextView: UIViewRepresentable {
     @Binding var text: String
     let controller: EditorController
 
     func makeUIView(context: Context) -> UITextView {
-        let textView = UITextView()
+        let textView = ViewportRefreshingTextView()
         textView.font = UIFont.preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
         textView.autocapitalizationType = .none
