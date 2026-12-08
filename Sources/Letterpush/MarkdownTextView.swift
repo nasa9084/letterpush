@@ -80,7 +80,11 @@ struct MarkdownTextView: UIViewRepresentable {
     let controller: EditorController
 
     func makeUIView(context: Context) -> UITextView {
-        let textView = UITextView()
+        // TextKit 1: with TextKit 2, only the text in the visible viewport is laid out, and when
+        // SwiftUI grows the view back after the keyboard closes, the part the keyboard covered
+        // sometimes stays blank until the user scrolls. Posts are short, so laying out the whole
+        // text up front costs nothing noticeable.
+        let textView = UITextView(usingTextLayoutManager: false)
         textView.font = UIFont.preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
         textView.autocapitalizationType = .none
