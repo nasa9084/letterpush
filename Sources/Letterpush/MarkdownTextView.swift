@@ -86,7 +86,7 @@ final class ViewportRefreshingTextView: UITextView {
         super.layoutSubviews()
         guard bounds.size != laidOutSize else { return }
         laidOutSize = bounds.size
-        textLayoutManager?.textViewportLayoutController.layoutViewport()
+        layoutViewportOnNextRunLoop()
     }
 
     override func didMoveToWindow() {
@@ -99,7 +99,15 @@ final class ViewportRefreshingTextView: UITextView {
 
     @objc private func sceneDidActivate() {
         setNeedsLayout()
-        textLayoutManager?.textViewportLayoutController.layoutViewport()
+        layoutViewportOnNextRunLoop()
+    }
+
+    /// Deferred so that it runs after the current layout pass (SwiftUI's resize, content inset and offset
+    /// adjustments) has finished; a viewport laid out in the middle of it can end up stale.
+    private func layoutViewportOnNextRunLoop() {
+        DispatchQueue.main.async { [weak self] in
+            self?.textLayoutManager?.textViewportLayoutController.layoutViewport()
+        }
     }
 }
 
