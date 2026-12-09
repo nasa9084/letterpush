@@ -32,7 +32,7 @@ struct EditorView: View {
         }
         // The text view makes room for the keyboard itself (KeyboardInsetTextView), so its size stays put
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .navigationTitle(model.post(path)?.title ?? "")
+        // No navigation title: PostHeader already shows the post's title
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
