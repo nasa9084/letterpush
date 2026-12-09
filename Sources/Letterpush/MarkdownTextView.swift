@@ -82,6 +82,8 @@ final class EditorController {
 final class KeyboardInsetTextView: UITextView {
     /// The frame of this app's keyboard, in screen coordinates; nil while it is hidden
     private var keyboardFrame: CGRect?
+    /// Extra room above the keyboard, so the cursor line does not touch the accessory bar
+    private let keyboardMargin: CGFloat = 24
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
@@ -126,7 +128,7 @@ final class KeyboardInsetTextView: UITextView {
         if let keyboardFrame, let window, let superview {
             let inSuperview = superview.convert(keyboardFrame, from: window.screen.coordinateSpace)
             let intersection = frame.intersection(inSuperview)
-            if !intersection.isNull { overlap = intersection.height }
+            if !intersection.isNull, intersection.height > 0 { overlap = intersection.height + keyboardMargin }
         }
         guard contentInset.bottom != overlap else { return }
         contentInset.bottom = overlap
