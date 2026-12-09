@@ -30,6 +30,8 @@ struct EditorView: View {
             }
             MarkdownTextView(text: $text, controller: controller)
         }
+        // The text view makes room for the keyboard itself (KeyboardInsetTextView), so its size stays put
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .navigationTitle(model.post(path)?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -74,17 +74,73 @@ final class EditorController {
     }
 }
 
+/// A UITextView that keeps its own size when the keyboard appears and makes room with a bottom content inset.
+///
+/// When SwiftUI shrank the editor for the keyboard and the keyboard then closed because the user tapped
+/// another app in Split View, the editor sometimes did not grow back, leaving the lower part blank.
+/// The editor ignores the keyboard safe area (see EditorView) and this view handles the keyboard instead.
+final class KeyboardInsetTextView: UITextView {
+    /// The frame of this app's keyboard, in screen coordinates; nil while it is hidden
+    private var keyboardFrame: CGRect?
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        let center = NotificationCenter.default
+        center.removeObserver(self)
+        guard window != nil else { return }
+        center.addObserver(self, selector: #selector(keyboardWillChangeFrame(_:)),
+                           name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        center.addObserver(self, selector: #selector(keyboardWillHide(_:)),
+                           name: UIResponder.keyboardWillHideNotification, object: nil)
+        center.addObserver(self, selector: #selector(sceneDidActivate),
+                           name: UIScene.didActivateNotification, object: window?.windowScene)
+    }
+
+    @objc private func keyboardWillChangeFrame(_ notification: Notification) {
+        let info = notification.userInfo
+        // Another app's keyboard (Split View) does not need room in this editor
+        let isLocal = info?[UIResponder.keyboardIsLocalUserInfoKey] as? Bool ?? true
+        keyboardFrame = isLocal ? info?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect : nil
+        updateKeyboardInset()
+        if keyboardFrame != nil, isFirstResponder { scrollRangeToVisible(selectedRange) }
+    }
+
+    @objc private func keyboardWillHide(_ notification: Notification) {
+        keyboardFrame = nil
+        updateKeyboardInset()
+    }
+
+    /// The keyboard may have closed while another app had focus; drop a stale inset.
+    @objc private func sceneDidActivate() {
+        if !isFirstResponder { keyboardFrame = nil }
+        updateKeyboardInset()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        updateKeyboardInset()
+    }
+
+    private func updateKeyboardInset() {
+        var overlap: CGFloat = 0
+        if let keyboardFrame, let window, let superview {
+            let inSuperview = superview.convert(keyboardFrame, from: window.screen.coordinateSpace)
+            let intersection = frame.intersection(inSuperview)
+            if !intersection.isNull { overlap = intersection.height }
+        }
+        guard contentInset.bottom != overlap else { return }
+        contentInset.bottom = overlap
+        verticalScrollIndicatorInsets.bottom = overlap
+    }
+}
+
 /// The body editor: a UITextView, so Japanese input (marked text) and the keyboard accessory bar work natively.
 struct MarkdownTextView: UIViewRepresentable {
     @Binding var text: String
     let controller: EditorController
 
     func makeUIView(context: Context) -> UITextView {
-        // TextKit 1: TextKit 2 lays out only the text in the visible viewport, and when the keyboard
-        // closes while another app in Split View has focus, the part it covered stays blank until the
-        // user scrolls. Calling layoutViewport() on resize and on scene activation did not fix it.
-        // TextKit 1 lays out the whole text; posts are short, so the cost is negligible.
-        let textView = UITextView(usingTextLayoutManager: false)
+        let textView = KeyboardInsetTextView()
         textView.font = UIFont.preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
         textView.autocapitalizationType = .none
