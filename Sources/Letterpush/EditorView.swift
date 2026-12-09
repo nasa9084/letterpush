@@ -82,6 +82,7 @@ struct EditorView: View {
         }
         .onAppear {
             controller.onInsertImage = { showingPhotoPicker = true }
+            loadShortcodes()
             load()
         }
         .task(id: text) {
@@ -94,6 +95,7 @@ struct EditorView: View {
         .onChange(of: model.dataVersion) { _, _ in
             save()
             load()
+            loadShortcodes()
         }
         .onChange(of: scenePhase) { _, phase in if phase != .active { save() } }
         .onDisappear { save() }
@@ -103,6 +105,13 @@ struct EditorView: View {
 
     private var existingImageNames: Set<String> {
         Set((try? model.workspace?.imageNames(ofPost: path)) ?? [])
+    }
+
+    /// The site's shortcodes for the shortcode menu (Hugo's built-ins plus the site's layouts/shortcodes).
+    private func loadShortcodes() {
+        guard let workspace = model.workspace else { return }
+        controller.shortcodes = ShortcodeCatalog.available(paths: (try? workspace.allPaths()) ?? [],
+                                                           siteRoot: workspace.profile.siteRoot, read: workspace.read)
     }
 
     private func load() {

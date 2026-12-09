@@ -8,6 +8,8 @@ final class EditorController {
     /// Called with the new text after a programmatic edit
     var onChange: ((String) -> Void)?
     var onInsertImage: (() -> Void)?
+    /// Shortcodes the site can use, for the shortcode menu (empty for sites that are not Hugo)
+    var shortcodes: [Shortcode] = []
 
     /// Inserts text at the cursor (replacing the selection).
     func insert(_ text: String) {
@@ -54,6 +56,41 @@ final class EditorController {
         } else if let insertion = textView.textRange(from: start, to: start) {
             textView.replace(insertion, withText: marker)
         }
+        changed()
+    }
+
+    /// The heading level of the cursor's line (0 for none).
+    var currentHeadingLevel: Int {
+        guard let textView else { return 0 }
+        return HeadingEdit.currentLevel(in: textView.text ?? "", at: textView.selectedRange.location)
+    }
+
+    /// Makes the cursor's line a heading of `level`; 0 makes it plain text again.
+    func setHeading(_ level: Int) {
+        guard let textView else { return }
+        let change = HeadingEdit.change(in: textView.text ?? "", selection: textView.selectedRange, toLevel: level)
+        guard let start = textView.position(from: textView.beginningOfDocument, offset: change.range.location),
+              let end = textView.position(from: start, offset: change.range.length),
+              let range = textView.textRange(from: start, to: end) else { return }
+        if change.range.length > 0 || !change.replacement.isEmpty {
+            textView.replace(range, withText: change.replacement)
+        }
+        textView.selectedRange = change.selection
+        changed()
+    }
+
+    /// One tap on the heading button: none → ## → ### → #### → none.
+    func cycleHeading() {
+        setHeading(HeadingEdit.nextLevel(after: currentHeadingLevel))
+    }
+
+    /// Inserts a shortcode at the cursor, around the selection or with it as the first value.
+    func insert(_ shortcode: Shortcode) {
+        guard let textView, let range = textView.selectedTextRange else { return }
+        let snippet = shortcode.snippet(selection: textView.text(in: range) ?? "")
+        let location = textView.offset(from: textView.beginningOfDocument, to: range.start)
+        textView.replace(range, withText: snippet.text)
+        textView.selectedRange = NSRange(location: location + snippet.cursor, length: 0)
         changed()
     }
 
@@ -191,14 +228,40 @@ struct MarkdownTextView: UIViewRepresentable {
             button.accessibilityLabel = label
             return button
         }
+        // Tap: none → ## → ### → #### → none. Long press: pick any level
+        let heading = item("number", "見出し") { controller.cycleHeading() }
+        heading.menu = UIMenu(title: "見出し", children: [UIDeferredMenuElement.uncached { completion in
+            MainActor.assumeIsolated {
+                let current = controller.currentHeadingLevel
+                var actions = (1...6).map { level in
+                    UIAction(title: "見出し\(level)（" + String(repeating: "#", count: level) + "）",
+                             state: level == current ? .on : .off) { _ in controller.setHeading(level) }
+                }
+                actions.append(UIAction(title: "見出しをやめる", image: UIImage(systemName: "xmark"),
+                                        attributes: current == 0 ? .disabled : []) { _ in controller.setHeading(0) })
+                completion(actions)
+            }
+        }])
+        // Opens a menu of the site's shortcodes on tap; built when opened, since the list loads after the editor
+        let shortcodes = UIBarButtonItem(image: UIImage(systemName: "curlybraces"), menu: UIMenu(title: "ショートコード", children: [
+            UIDeferredMenuElement.uncached { completion in
+                MainActor.assumeIsolated {
+                    completion(controller.shortcodes.map { shortcode in
+                        UIAction(title: shortcode.name, subtitle: shortcode.summary) { _ in controller.insert(shortcode) }
+                    })
+                }
+            },
+        ]))
+        shortcodes.accessibilityLabel = "ショートコード"
         let flexible = UIBarButtonItem.flexibleSpace()
         bar.items = [
-            item("number", "見出し") { controller.toggleLinePrefix("## ") }, flexible,
+            heading, flexible,
             item("bold", "太字") { controller.wrap("**", "**") }, flexible,
             item("link", "リンク") { controller.link() }, flexible,
             item("photo", "画像") { controller.onInsertImage?() }, flexible,
             item("chevron.left.forwardslash.chevron.right", "コード") { controller.code() }, flexible,
             item("list.bullet", "リスト") { controller.toggleLinePrefix("- ") }, flexible,
+            shortcodes, flexible,
             item("keyboard.chevron.compact.down", "キーボードを閉じる") { [weak textView] in textView?.resignFirstResponder() },
         ]
         return bar
