@@ -148,6 +148,9 @@ struct MarkdownTextView: UIViewRepresentable {
         textView.autocapitalizationType = .none
         textView.smartQuotesType = .no
         textView.smartDashesType = .no
+        // Tells keyboards that this field is Markdown for a Hugo site. Kanaria shows its Markdown + Hugo keys for this value
+        // (a custom value, not one of iOS's own content types, so it does not change other behavior)
+        textView.textContentType = UITextContentType("markdown+hugo")
         textView.alwaysBounceVertical = true
         textView.keyboardDismissMode = .interactive
         textView.textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
