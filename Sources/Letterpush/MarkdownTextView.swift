@@ -148,6 +148,8 @@ struct MarkdownTextView: UIViewRepresentable {
         textView.autocapitalizationType = .none
         textView.smartQuotesType = .no
         textView.smartDashesType = .no
+        // Tells keyboards that understand it (Kanaria) to show Markdown + Hugo syntax keys
+        textView.textContentType = .markdownHugo
         textView.alwaysBounceVertical = true
         textView.keyboardDismissMode = .interactive
         textView.textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
@@ -203,4 +205,10 @@ struct MarkdownTextView: UIViewRepresentable {
         ]
         return bar
     }
+}
+
+extension UITextContentType {
+    /// The body is Markdown for a Hugo site. Not a system value: keyboards that know it show syntax keys for it,
+    /// and the system ignores it (no AutoFill).
+    static let markdownHugo = UITextContentType(rawValue: "markdown+hugo")
 }
