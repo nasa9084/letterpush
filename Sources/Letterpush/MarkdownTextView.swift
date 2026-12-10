@@ -121,6 +121,15 @@ final class KeyboardInsetTextView: UITextView {
     private var keyboardFrame: CGRect?
     /// Extra room above the keyboard, so the cursor line does not touch the accessory bar
     private let keyboardMargin: CGFloat = 24
+    /// How much of this view the keyboard (with its accessory bar) covers
+    private var keyboardOverlap: CGFloat = 0
+    /// Hides the text under the keyboard. The accessory bar's buttons float without a background,
+    /// so text scrolled behind them would otherwise show between and under the buttons.
+    private let visibleAreaMask: UIView = {
+        let view = UIView()
+        view.backgroundColor = .black
+        return view
+    }()
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
@@ -158,15 +167,33 @@ final class KeyboardInsetTextView: UITextView {
     override func layoutSubviews() {
         super.layoutSubviews()
         updateKeyboardInset()
+        updateMask()
+    }
+
+    /// The mask is in content coordinates (bounds), so it follows the scroll position; layoutSubviews
+    /// runs on every scroll.
+    private func updateMask() {
+        guard keyboardOverlap > 0 else {
+            if mask != nil { mask = nil }
+            return
+        }
+        visibleAreaMask.frame = CGRect(x: bounds.minX, y: bounds.minY,
+                                       width: bounds.width, height: max(0, bounds.height - keyboardOverlap))
+        if mask !== visibleAreaMask { mask = visibleAreaMask }
     }
 
     private func updateKeyboardInset() {
-        var overlap: CGFloat = 0
+        var covered: CGFloat = 0
         if let keyboardFrame, let window, let superview {
             let inSuperview = superview.convert(keyboardFrame, from: window.screen.coordinateSpace)
             let intersection = frame.intersection(inSuperview)
-            if !intersection.isNull, intersection.height > 0 { overlap = intersection.height + keyboardMargin }
+            if !intersection.isNull, intersection.height > 0 { covered = intersection.height }
         }
+        if keyboardOverlap != covered {
+            keyboardOverlap = covered
+            updateMask()
+        }
+        let overlap = covered > 0 ? covered + keyboardMargin : 0
         guard contentInset.bottom != overlap else { return }
         contentInset.bottom = overlap
         verticalScrollIndicatorInsets.bottom = overlap
