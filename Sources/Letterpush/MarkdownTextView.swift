@@ -134,7 +134,12 @@ final class KeyboardInsetTextView: UITextView {
     override func didMoveToWindow() {
         super.didMoveToWindow()
         let center = NotificationCenter.default
-        center.removeObserver(self)
+        // Only this class's own observations: removeObserver(self) without a name would also drop the ones
+        // UITextView registers on itself, and the text view then stops updating its content size
+        for name in [UIResponder.keyboardWillChangeFrameNotification, UIResponder.keyboardWillHideNotification,
+                     UIScene.didActivateNotification] {
+            center.removeObserver(self, name: name, object: nil)
+        }
         guard window != nil else { return }
         center.addObserver(self, selector: #selector(keyboardWillChangeFrame(_:)),
                            name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
