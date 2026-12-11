@@ -208,10 +208,10 @@ struct MarkdownTextView: UIViewRepresentable {
     @AppStorage(EditorSettings.syntaxKeyboardKey) private var usesSyntaxKeyboard = false
 
     func makeUIView(context: Context) -> UITextView {
-        // TextKit 1. With TextKit 2, the text view only estimates the height of text it has not laid out,
-        // and in a long post the estimate can come out short: scrolling then springs back before the end.
-        // Posts are short, so laying out the whole text up front costs nothing noticeable.
-        let textView = KeyboardInsetTextView(usingTextLayoutManager: false)
+        let textView = KeyboardInsetTextView()
+        // Let SwiftUI shrink it to the space it has, whatever height the text asks for (see sizeThatFits)
+        textView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        textView.setContentHuggingPriority(.defaultLow, for: .vertical)
         textView.font = UIFont.preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
         textView.autocapitalizationType = .none
@@ -230,6 +230,15 @@ struct MarkdownTextView: UIViewRepresentable {
         controller.textView = textView
         controller.onChange = { context.coordinator.parent.text = $0 }
         return textView
+    }
+
+    /// Always exactly the space offered. Left to UIKit's own sizing, the text view can ask for the height
+    /// of its whole text and SwiftUI then makes it taller than the screen, so it cannot scroll to the end
+    /// (or, when the whole text is laid out up front, cannot scroll at all).
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        guard let width = proposal.width, let height = proposal.height,
+              width.isFinite, height.isFinite else { return nil }
+        return CGSize(width: width, height: height)
     }
 
     func updateUIView(_ textView: UITextView, context: Context) {
