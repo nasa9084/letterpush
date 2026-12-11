@@ -208,7 +208,10 @@ struct MarkdownTextView: UIViewRepresentable {
     @AppStorage(EditorSettings.syntaxKeyboardKey) private var usesSyntaxKeyboard = false
 
     func makeUIView(context: Context) -> UITextView {
-        let textView = KeyboardInsetTextView()
+        // TextKit 1. With TextKit 2, the text view only estimates the height of text it has not laid out,
+        // and in a long post the estimate can come out short: scrolling then springs back before the end.
+        // Posts are short, so laying out the whole text up front costs nothing noticeable.
+        let textView = KeyboardInsetTextView(usingTextLayoutManager: false)
         textView.font = UIFont.preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
         textView.autocapitalizationType = .none
