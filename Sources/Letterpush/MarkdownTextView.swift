@@ -204,6 +204,8 @@ final class KeyboardInsetTextView: UITextView {
 struct MarkdownTextView: UIViewRepresentable {
     @Binding var text: String
     let controller: EditorController
+    /// The keyboard has its own Markdown keys (Kanaria), so the bar leaves out the buttons those keys repeat
+    @AppStorage(EditorSettings.syntaxKeyboardKey) private var usesSyntaxKeyboard = false
 
     func makeUIView(context: Context) -> UITextView {
         let textView = KeyboardInsetTextView()
@@ -219,7 +221,8 @@ struct MarkdownTextView: UIViewRepresentable {
         textView.textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
         textView.delegate = context.coordinator
         textView.text = text
-        textView.inputAccessoryView = makeAccessoryBar(textView: textView)
+        textView.inputAccessoryView = makeAccessoryBar(textView: textView, compact: usesSyntaxKeyboard)
+        context.coordinator.compactBar = usesSyntaxKeyboard
         textView.accessibilityIdentifier = "editor-body"
         controller.textView = textView
         controller.onChange = { context.coordinator.parent.text = $0 }
@@ -228,6 +231,11 @@ struct MarkdownTextView: UIViewRepresentable {
 
     func updateUIView(_ textView: UITextView, context: Context) {
         context.coordinator.parent = self
+        if context.coordinator.compactBar != usesSyntaxKeyboard {
+            context.coordinator.compactBar = usesSyntaxKeyboard
+            textView.inputAccessoryView = makeAccessoryBar(textView: textView, compact: usesSyntaxKeyboard)
+            textView.reloadInputViews()
+        }
         // Never replace the text while the user is composing (IME marked text)
         if textView.markedTextRange == nil, textView.text != text {
             let selection = textView.selectedRange
@@ -241,6 +249,8 @@ struct MarkdownTextView: UIViewRepresentable {
 
     final class Coordinator: NSObject, UITextViewDelegate {
         var parent: MarkdownTextView
+        /// Whether the accessory bar was built without the buttons the syntax keyboard repeats
+        var compactBar = false
 
         init(parent: MarkdownTextView) { self.parent = parent }
 
@@ -249,7 +259,9 @@ struct MarkdownTextView: UIViewRepresentable {
         }
     }
 
-    private func makeAccessoryBar(textView: UITextView) -> UIToolbar {
+    /// `compact` leaves out heading, bold, link, code and list, which a syntax keyboard has as keys;
+    /// image, the site's shortcode menu and closing the keyboard stay, since a keyboard cannot do those.
+    private func makeAccessoryBar(textView: UITextView, compact: Bool) -> UIToolbar {
         let bar = UIToolbar(frame: CGRect(x: 0, y: 0, width: 320, height: 44))
         let controller = controller
         func item(_ symbol: String, _ label: String, _ action: @escaping @MainActor () -> Void) -> UIBarButtonItem {
@@ -283,16 +295,22 @@ struct MarkdownTextView: UIViewRepresentable {
         ]))
         shortcodes.accessibilityLabel = "ショートコード"
         let flexible = UIBarButtonItem.flexibleSpace()
-        bar.items = [
-            heading, flexible,
-            item("bold", "太字") { controller.wrap("**", "**") }, flexible,
-            item("link", "リンク") { controller.link() }, flexible,
-            item("photo", "画像") { controller.onInsertImage?() }, flexible,
-            item("chevron.left.forwardslash.chevron.right", "コード") { controller.code() }, flexible,
-            item("list.bullet", "リスト") { controller.toggleLinePrefix("- ") }, flexible,
-            shortcodes, flexible,
-            item("keyboard.chevron.compact.down", "キーボードを閉じる") { [weak textView] in textView?.resignFirstResponder() },
-        ]
+        let image = item("photo", "画像") { controller.onInsertImage?() }
+        let dismiss = item("keyboard.chevron.compact.down", "キーボードを閉じる") { [weak textView] in textView?.resignFirstResponder() }
+        if compact {
+            bar.items = [image, flexible, shortcodes, flexible, dismiss]
+        } else {
+            bar.items = [
+                heading, flexible,
+                item("bold", "太字") { controller.wrap("**", "**") }, flexible,
+                item("link", "リンク") { controller.link() }, flexible,
+                image, flexible,
+                item("chevron.left.forwardslash.chevron.right", "コード") { controller.code() }, flexible,
+                item("list.bullet", "リスト") { controller.toggleLinePrefix("- ") }, flexible,
+                shortcodes, flexible,
+                dismiss,
+            ]
+        }
         return bar
     }
 }
@@ -301,4 +319,9 @@ extension UITextContentType {
     /// The body is Markdown for a Hugo site. Not a system value: keyboards that know it show syntax keys for it,
     /// and the system ignores it (no AutoFill).
     static let markdownHugo = UITextContentType(rawValue: "markdown+hugo")
+}
+
+/// Editor settings that belong to this device (the keyboard in use), not to the repository
+enum EditorSettings {
+    static let syntaxKeyboardKey = "editor.usesSyntaxKeyboard"
 }

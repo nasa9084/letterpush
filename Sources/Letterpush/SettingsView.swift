@@ -6,6 +6,7 @@ struct SettingsView: View {
     @State private var token = ""
     @State private var confirmingReset = false
     @State private var confirmingDisconnect = false
+    @AppStorage(EditorSettings.syntaxKeyboardKey) private var usesSyntaxKeyboard = false
 
     var body: some View {
         NavigationStack {
@@ -61,6 +62,13 @@ struct SettingsView: View {
                     } footer: {
                         Text("作り直すとサーバから取り直します。接続を外すと、この端末の記事のデータとトークンを消します。")
                     }
+                }
+                Section {
+                    Toggle("記法キーのあるキーボードを使う", isOn: $usesSyntaxKeyboard)
+                } header: {
+                    Text("エディタ")
+                } footer: {
+                    Text("Kanaria のように Markdown の記法キーを出すキーボードを使うときにオンにします。キーボードの上のバーから、見出し・太字・リンク・コード・リストのボタンを外し、画像・ショートコード・キーボードを閉じるだけにします。この端末だけの設定です。")
                 }
                 Section {
                     NavigationLink("ライセンス") { LicensesView() }
