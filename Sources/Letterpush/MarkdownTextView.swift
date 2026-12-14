@@ -7,7 +7,10 @@ final class EditorController {
     weak var textView: UITextView?
     /// Called with the new text after a programmatic edit
     var onChange: ((String) -> Void)?
+    /// Adds a new photo from the library
     var onInsertImage: (() -> Void)?
+    /// Picks one of the images already in the post's images directory
+    var onInsertExistingImage: (() -> Void)?
     /// Shortcodes the site can use, for the shortcode menu (empty for sites that are not Hugo)
     var shortcodes: [Shortcode] = []
 
@@ -312,7 +315,12 @@ struct MarkdownTextView: UIViewRepresentable {
         ]))
         shortcodes.accessibilityLabel = "ショートコード"
         let flexible = UIBarButtonItem.flexibleSpace()
-        let image = item("photo", "画像") { controller.onInsertImage?() }
+        // Opens a menu on tap: a new photo, or an image the post already has
+        let image = UIBarButtonItem(image: UIImage(systemName: "photo"), menu: UIMenu(title: "画像", children: [
+            UIAction(title: "写真から追加", image: UIImage(systemName: "photo.on.rectangle")) { _ in controller.onInsertImage?() },
+            UIAction(title: "この記事の画像から選ぶ", image: UIImage(systemName: "photo.stack")) { _ in controller.onInsertExistingImage?() },
+        ]))
+        image.accessibilityLabel = "画像"
         let dismiss = item("keyboard.chevron.compact.down", "キーボードを閉じる") { [weak textView] in textView?.resignFirstResponder() }
         if compact {
             bar.items = [image, flexible, shortcodes, flexible, dismiss]
