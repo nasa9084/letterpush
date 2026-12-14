@@ -321,9 +321,8 @@ struct MarkdownTextView: UIViewRepresentable {
             UIAction(title: "この記事の画像から選ぶ", image: UIImage(systemName: "photo.stack")) { _ in controller.onInsertExistingImage?() },
         ]))
         image.accessibilityLabel = "画像"
-        let dismiss = item("keyboard.chevron.compact.down", "キーボードを閉じる") { [weak textView] in textView?.resignFirstResponder() }
         if compact {
-            bar.items = [image, flexible, shortcodes, flexible, dismiss]
+            bar.items = [image, flexible, shortcodes]
         } else {
             bar.items = [
                 heading, flexible,
@@ -332,8 +331,7 @@ struct MarkdownTextView: UIViewRepresentable {
                 image, flexible,
                 item("chevron.left.forwardslash.chevron.right", "コード") { controller.code() }, flexible,
                 item("list.bullet", "リスト") { controller.toggleLinePrefix("- ") }, flexible,
-                shortcodes, flexible,
-                dismiss,
+                shortcodes,
             ]
         }
         return bar
