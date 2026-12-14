@@ -77,6 +77,19 @@ enum ImageProcessor {
             captureDate: captureDate(properties))
     }
 
+    /// A small image for lists: decoded at `maxPixel` on its long edge with orientation applied, so a large photo is
+    /// never decoded whole. Nil if the data is not an image.
+    static func thumbnail(_ data: Data, maxPixel: Int) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0 else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+            kCGImageSourceShouldCacheImmediately: true,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+
     /// Default file name for a body image: when it was taken (yyyyMMdd-HHmm), else now.
     static func defaultBaseName(captureDate: Date?) -> String {
         let formatter = DateFormatter()

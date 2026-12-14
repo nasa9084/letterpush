@@ -16,6 +16,7 @@ struct EditorView: View {
     @State private var showingChanges = false
     @State private var photoItems: [PhotosPickerItem] = []
     @State private var showingPhotoPicker = false
+    @State private var showingPostImages = false
     @State private var importQueue: [PickedImage] = []
     @State private var importing: PickedImage?
     @State private var confirmingDiscard = false
@@ -36,9 +37,14 @@ struct EditorView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { showingPhotoPicker = true } label: { Image(systemName: "photo.badge.plus") }
-                    .accessibilityLabel("画像を追加")
-                    .accessibilityIdentifier("editor-add-image")
+                Menu {
+                    Button("写真から追加", systemImage: "photo.on.rectangle") { showingPhotoPicker = true }
+                    Button("この記事の画像から選ぶ", systemImage: "photo.stack") { save(); showingPostImages = true }
+                } label: {
+                    Image(systemName: "photo.badge.plus")
+                }
+                .accessibilityLabel("画像を追加")
+                .accessibilityIdentifier("editor-add-image")
                 Menu {
                     Button("記事の情報", systemImage: "info.circle") { showingInfo = true }
                         .disabled(model.post(path)?.frontMatterReadable != true)
@@ -72,6 +78,9 @@ struct EditorView: View {
                 addImage(result)
             }
         }
+        .sheet(isPresented: $showingPostImages) {
+            PostImagesSheet(path: path, bodyText: text) { markdown in controller.insert(markdown) }
+        }
         .sheet(isPresented: $showingInfo) { PostInfoSheet(path: path) }
         .sheet(isPresented: $showingCover) { NavigationStack { CoverSheet(path: path) } }
         .sheet(isPresented: $showingChanges) { ChangesSheet(focusPost: path) }
@@ -82,6 +91,7 @@ struct EditorView: View {
         }
         .onAppear {
             controller.onInsertImage = { showingPhotoPicker = true }
+            controller.onInsertExistingImage = { save(); showingPostImages = true }
             loadShortcodes()
             load()
         }
