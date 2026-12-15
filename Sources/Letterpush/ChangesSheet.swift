@@ -46,14 +46,14 @@ struct ChangesSheet: View {
                     }
                 }
                 if model.unpushedCount > 0 {
-                    Section {
+                    Section("未 push の commit") {
                         Label("未 push の commit が \(model.unpushedCount) 件あります。「commit して push」でまとめて push します。",
                               systemImage: "arrow.up.circle")
                             .font(.callout)
                     }
                 }
                 if !notices.isEmpty {
-                    Section {
+                    Section("push の前に") {
                         ForEach(notices, id: \.self) { Text($0).font(.callout) }
                     }
                 }
