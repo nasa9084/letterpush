@@ -46,8 +46,8 @@ def shape(d, color):
 
 
 def commit(color, hole):
-    return (f'<g {MOVE}><circle cx="688" cy="566" r="68" fill="{color}"/>'
-            f'<circle cx="688" cy="566" r="30" fill="{hole}"/></g>')
+    return (f'<g {MOVE}><circle cx="688" cy="566" r="98" fill="{color}"/>'
+            f'<circle cx="688" cy="566" r="43" fill="{hole}"/></g>')
 
 
 icons = {
