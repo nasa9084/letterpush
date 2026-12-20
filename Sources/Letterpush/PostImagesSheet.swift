@@ -64,10 +64,10 @@ struct PostImagesSheet: View {
     private func notes(_ name: String, onDevice: Bool) -> [String] {
         var notes: [String] = []
         let reference = reference(name)
-        if bodyText.contains("(\(reference))") || bodyText.contains("(\(reference) ") { notes.append("本文で使用中") }
-        if case let .set(cover) = model.workspace?.coverState(ofPost: path), cover == reference { notes.append("アイキャッチ") }
-        if model.workspace?.uncommittedChanges()[repositoryPath(name)] == .added { notes.append("未 commit") }
-        if !onDevice { notes.append("この端末にはありません") }
+        if bodyText.contains("(\(reference))") || bodyText.contains("(\(reference) ") { notes.append(String(localized: "本文で使用中")) }
+        if case let .set(cover) = model.workspace?.coverState(ofPost: path), cover == reference { notes.append(String(localized: "アイキャッチ")) }
+        if model.workspace?.uncommittedChanges()[repositoryPath(name)] == .added { notes.append(String(localized: "未 commit")) }
+        if !onDevice { notes.append(String(localized: "この端末にはありません")) }
         return notes
     }
 }
@@ -94,7 +94,7 @@ private struct PostImageRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).font(.callout.monospaced()).lineLimit(1).truncationMode(.middle)
                 if !notes.isEmpty {
-                    Text(notes.joined(separator: "・")).font(.caption).foregroundStyle(.secondary)
+                    Text(notes.joined(separator: String(localized: "・", comment: "画像の注記を並べるときの区切り"))).font(.caption).foregroundStyle(.secondary)
                 }
             }
         }

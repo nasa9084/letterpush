@@ -93,7 +93,7 @@ struct ChangesSheet: View {
     }
 
     private func title(of key: String) -> String {
-        key.isEmpty ? "記事以外のファイル" : (model.post(key)?.title ?? key)
+        key.isEmpty ? String(localized: "記事以外のファイル") : (model.post(key)?.title ?? key)
     }
 
     private func load() {
@@ -133,12 +133,15 @@ struct ChangesSheet: View {
         var lines: [String] = []
         let time = Date().formatted(date: .omitted, time: .shortened)
         for action in workspace.plannedHookActions(posts: posts, hooks: config.hooks, now: Date()) {
-            let steps = [action.removesDraft ? "下書きを外す" : nil, action.newDate != nil ? "日付を \(time) にする" : nil].compactMap { $0 }
-            lines.append("push 前の処理: \(action.title) — \(steps.joined(separator: "、"))")
+            let steps = [action.removesDraft ? String(localized: "下書きを外す") : nil,
+                         action.newDate != nil ? String(localized: "日付を \(time) にする") : nil].compactMap { $0 }
+            let separator = String(localized: "、", comment: "push 前の処理を並べるときの区切り")
+            lines.append(String(localized: "push 前の処理: \(action.title) — \(steps.joined(separator: separator))",
+                                comment: "記事のタイトルと、その記事に push 前に行う処理"))
         }
         for path in posts {
             switch workspace.coverState(ofPost: path) {
-            case .unset, .missing: lines.append("アイキャッチが未設定: \(model.post(path)?.title ?? path)")
+            case .unset, .missing: lines.append(String(localized: "アイキャッチが未設定: \(model.post(path)?.title ?? path)"))
             case .set, .unsupported: break
             }
         }
@@ -172,9 +175,9 @@ struct FileChangeRow: View {
 
     private var label: String {
         switch kind {
-        case .added: "新規"
-        case .modified: "変更"
-        case .deleted: "削除"
+        case .added: String(localized: "新規", comment: "変更の一覧で、新しく足したファイルの印")
+        case .modified: String(localized: "変更", comment: "変更の一覧で、書き換えたファイルの印")
+        case .deleted: String(localized: "削除", comment: "変更の一覧で、消したファイルの印")
         }
     }
 

@@ -25,7 +25,7 @@ struct PostInfoSheet: View {
                             DatePicker("日付", selection: $date)
                                 .accessibilityIdentifier("info-date")
                         } else {
-                            LabeledContent("日付", value: post.dateText ?? "なし")
+                            LabeledContent("日付", value: post.dateText ?? String(localized: "なし"))
                         }
                         Toggle("下書き", isOn: $isDraft)
                             .accessibilityIdentifier("info-draft")
@@ -36,7 +36,7 @@ struct PostInfoSheet: View {
                         NavigationLink {
                             TagPickerView(path: path)
                         } label: {
-                            Text(post.tags.isEmpty ? "なし" : post.tags.map { "#\($0)" }.joined(separator: " "))
+                            Text(post.tags.isEmpty ? String(localized: "なし") : post.tags.map { "#\($0)" }.joined(separator: " "))
                                 .foregroundStyle(post.tags.isEmpty ? .secondary : .primary)
                         }
                         .accessibilityIdentifier("info-tags")

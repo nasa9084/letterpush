@@ -160,7 +160,7 @@ final class AppModel {
     func setToken(_ token: String) {
         guard let config else { return }
         TokenStore.setToken(token, for: config.tokenAccount)
-        show("トークンを保存しました")
+        show(String(localized: "トークンを保存しました"))
     }
 
     /// Deletes the repository on this device and fetches it again (uncommitted changes and unpushed commits are lost).
@@ -191,9 +191,9 @@ final class AppModel {
         do {
             let result = try await makeSync().pull(resolutions: resolutions)
             switch result {
-            case .upToDate: show("最新です")
-            case .fastForwarded: show("取り込みました")
-            case let .rebased(count): show("取り込みました · 手元の commit \(count) 件を載せ直しました")
+            case .upToDate: show(String(localized: "最新です"))
+            case .fastForwarded: show(String(localized: "取り込みました"))
+            case let .rebased(count): show(String(localized: "取り込みました · 手元の commit \(count) 件を載せ直しました"))
             case let .conflicts(conflicts):
                 pendingConflicts = PendingConflicts(conflicts: conflicts) { [weak self] in await self?.pull(resolutions: $0) }
             }
@@ -215,8 +215,8 @@ final class AppModel {
     private func pushLocked(resolutions: [String: BlogWorkspace.Resolution]) async {
         do {
             switch try await makeSync().push(resolutions: resolutions) {
-            case .pushed(0): show("push するものはありません")
-            case let .pushed(count): show("push しました · \(count) commit")
+            case .pushed(0): show(String(localized: "push するものはありません"))
+            case let .pushed(count): show(String(localized: "push しました · \(count) commit"))
             case let .conflicts(conflicts):
                 pendingConflicts = PendingConflicts(conflicts: conflicts) { [weak self] in await self?.push(resolutions: $0) }
             }
@@ -247,7 +247,7 @@ final class AppModel {
             if push {
                 await pushLocked(resolutions: [:])
             } else {
-                show("commit しました")
+                show(String(localized: "commit しました"))
             }
             return true
         } catch {
@@ -290,8 +290,8 @@ final class AppModel {
         case notConnected
         var errorDescription: String? {
             switch self {
-            case .emptyRepository: "リポジトリにブランチがありません"
-            case .notConnected: "リポジトリにつながっていません"
+            case .emptyRepository: String(localized: "リポジトリにブランチがありません")
+            case .notConnected: String(localized: "リポジトリにつながっていません")
             }
         }
     }
@@ -299,19 +299,19 @@ final class AppModel {
     static func describe(_ error: Error) -> String {
         if let urlError = error as? URLError {
             switch urlError.code {
-            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed: return "オフラインです"
-            case .timedOut: return "時間内に応答がありませんでした"
-            default: return "通信できませんでした（\(urlError.code.rawValue)）"
+            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed: return String(localized: "オフラインです")
+            case .timedOut: return String(localized: "時間内に応答がありませんでした")
+            default: return String(localized: "通信できませんでした（\(urlError.code.rawValue)）")
             }
         }
         if case let GitError.http(status, _) = error {
             switch status {
-            case 401, 403: return "トークンが無効か、このリポジトリへの権限がありません"
-            case 404: return "リポジトリが見つかりません（URL か権限を確認してください）"
-            default: return "サーバがエラーを返しました（HTTP \(status)）"
+            case 401, 403: return String(localized: "トークンが無効か、このリポジトリへの権限がありません")
+            case 404: return String(localized: "リポジトリが見つかりません（URL か権限を確認してください）")
+            default: return String(localized: "サーバがエラーを返しました（HTTP \(status)）")
             }
         }
-        if case RemoteSync.PushError.remoteMoved = error { return "サーバのブランチが進んでいます。もう一度試してください" }
+        if case RemoteSync.PushError.remoteMoved = error { return String(localized: "サーバのブランチが進んでいます。もう一度試してください") }
         return error.localizedDescription
     }
 }

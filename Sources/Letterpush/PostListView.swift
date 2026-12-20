@@ -47,7 +47,7 @@ struct PostListView: View {
                 }
             }
             ForEach(byYear, id: \.year) { group in
-                Section(group.year.map(String.init) ?? "日付なし") {
+                Section(group.year.map(String.init) ?? String(localized: "日付なし")) {
                     ForEach(group.posts) { row($0) }
                 }
             }
@@ -157,7 +157,7 @@ struct PostRow: View {
 }
 
 struct Badge: View {
-    let text: String
+    let text: LocalizedStringKey
     let color: Color
 
     var body: some View {

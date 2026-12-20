@@ -290,21 +290,21 @@ struct MarkdownTextView: UIViewRepresentable {
             return button
         }
         // Tap: none → ## → ### → #### → none. Long press: pick any level
-        let heading = item("number", "見出し") { controller.cycleHeading() }
-        heading.menu = UIMenu(title: "見出し", children: [UIDeferredMenuElement.uncached { completion in
+        let heading = item("number", String(localized: "見出し")) { controller.cycleHeading() }
+        heading.menu = UIMenu(title: String(localized: "見出し"), children: [UIDeferredMenuElement.uncached { completion in
             MainActor.assumeIsolated {
                 let current = controller.currentHeadingLevel
                 var actions = (1...6).map { level in
-                    UIAction(title: "見出し\(level)（" + String(repeating: "#", count: level) + "）",
+                    UIAction(title: String(localized: "見出し\(level)（\(String(repeating: "#", count: level))）", comment: "見出しのレベルを選ぶメニュー。括弧の中は Markdown の記法"),
                              state: level == current ? .on : .off) { _ in controller.setHeading(level) }
                 }
-                actions.append(UIAction(title: "見出しをやめる", image: UIImage(systemName: "xmark"),
+                actions.append(UIAction(title: String(localized: "見出しをやめる"), image: UIImage(systemName: "xmark"),
                                         attributes: current == 0 ? .disabled : []) { _ in controller.setHeading(0) })
                 completion(actions)
             }
         }])
         // Opens a menu of the site's shortcodes on tap; built when opened, since the list loads after the editor
-        let shortcodes = UIBarButtonItem(image: UIImage(systemName: "curlybraces"), menu: UIMenu(title: "ショートコード", children: [
+        let shortcodes = UIBarButtonItem(image: UIImage(systemName: "curlybraces"), menu: UIMenu(title: String(localized: "ショートコード"), children: [
             UIDeferredMenuElement.uncached { completion in
                 MainActor.assumeIsolated {
                     completion(controller.shortcodes.map { shortcode in
@@ -313,24 +313,24 @@ struct MarkdownTextView: UIViewRepresentable {
                 }
             },
         ]))
-        shortcodes.accessibilityLabel = "ショートコード"
+        shortcodes.accessibilityLabel = String(localized: "ショートコード")
         let flexible = UIBarButtonItem.flexibleSpace()
         // Opens a menu on tap: a new photo, or an image the post already has
-        let image = UIBarButtonItem(image: UIImage(systemName: "photo"), menu: UIMenu(title: "画像", children: [
-            UIAction(title: "写真から追加", image: UIImage(systemName: "photo.on.rectangle")) { _ in controller.onInsertImage?() },
-            UIAction(title: "この記事の画像から選ぶ", image: UIImage(systemName: "photo.stack")) { _ in controller.onInsertExistingImage?() },
+        let image = UIBarButtonItem(image: UIImage(systemName: "photo"), menu: UIMenu(title: String(localized: "画像"), children: [
+            UIAction(title: String(localized: "写真から追加"), image: UIImage(systemName: "photo.on.rectangle")) { _ in controller.onInsertImage?() },
+            UIAction(title: String(localized: "この記事の画像から選ぶ"), image: UIImage(systemName: "photo.stack")) { _ in controller.onInsertExistingImage?() },
         ]))
-        image.accessibilityLabel = "画像"
+        image.accessibilityLabel = String(localized: "画像")
         if compact {
             bar.items = [image, flexible, shortcodes]
         } else {
             bar.items = [
                 heading, flexible,
-                item("bold", "太字") { controller.wrap("**", "**") }, flexible,
-                item("link", "リンク") { controller.link() }, flexible,
+                item("bold", String(localized: "太字")) { controller.wrap("**", "**") }, flexible,
+                item("link", String(localized: "リンク")) { controller.link() }, flexible,
                 image, flexible,
-                item("chevron.left.forwardslash.chevron.right", "コード") { controller.code() }, flexible,
-                item("list.bullet", "リスト") { controller.toggleLinePrefix("- ") }, flexible,
+                item("chevron.left.forwardslash.chevron.right", String(localized: "コード")) { controller.code() }, flexible,
+                item("list.bullet", String(localized: "リスト")) { controller.toggleLinePrefix("- ") }, flexible,
                 shortcodes,
             ]
         }

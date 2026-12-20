@@ -95,9 +95,9 @@ struct ImageImportSheet: View {
 
     private var nameError: String? {
         guard let prepared else { return nil }
-        if baseName.isEmpty { return "名前を入れてください" }
-        if !ImageNaming.isValidBaseName(baseName) { return "使えるのは英数字と - _ だけです" }
-        if existingNames.contains("\(baseName).\(prepared.fileExtension)") { return "同じ名前のファイルがあります" }
+        if baseName.isEmpty { return String(localized: "名前を入れてください") }
+        if !ImageNaming.isValidBaseName(baseName) { return String(localized: "使えるのは英数字と - _ だけです") }
+        if existingNames.contains("\(baseName).\(prepared.fileExtension)") { return String(localized: "同じ名前のファイルがあります") }
         return nil
     }
 
@@ -119,7 +119,8 @@ struct ImageImportSheet: View {
         formatter.countStyle = .file
         let before = "\(prepared.originalWidth)×\(prepared.originalHeight)・\(formatter.string(fromByteCount: Int64(prepared.originalBytes)))"
         let after = "\(prepared.pixelWidth)×\(prepared.pixelHeight)・\(formatter.string(fromByteCount: Int64(prepared.data.count)))"
-        let format = prepared.fileExtension == "png" ? "PNG のまま" : "JPEG に変換"
-        return "\(before) → \(after)\n\(format)・位置情報などのメタデータを削除"
+        let format = prepared.fileExtension == "png" ? String(localized: "PNG のまま") : String(localized: "JPEG に変換")
+        return String(localized: "\(before) → \(after)\n\(format)・位置情報などのメタデータを削除",
+                      comment: "変換前と変換後の画像の大きさ。format は「PNG のまま」か「JPEG に変換」")
     }
 }

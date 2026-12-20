@@ -63,6 +63,9 @@ jobs:
           expect UIDeviceFamily:0 "$(get UIDeviceFamily:0)" 1
           expect UIDeviceFamily:1 "$(get UIDeviceFamily:1)" ""
           expect ITSAppUsesNonExemptEncryption "$(get ITSAppUsesNonExemptEncryption)" false
+          # The UI's own language; other languages are added to Sources/Localizable.xcstrings
+          expect CFBundleDevelopmentRegion "$(get CFBundleDevelopmentRegion)" ja
+          [ -f "$APP/ja.lproj/Localizable.strings" ] || { echo "::error::ja.lproj/Localizable.strings がない（String Catalog が空？）"; fail=1; }
           # App Store upload needs the icon in the asset catalog
           expect CFBundleIconName "$(get CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName)" AppIcon
           [ -f "$APP/PrivacyInfo.xcprivacy" ] || { echo "::error::PrivacyInfo.xcprivacy がない"; fail=1; }
@@ -70,6 +73,34 @@ jobs:
           if [ -d "$APP/Frameworks" ]; then echo "::error::Frameworks: $(ls "$APP/Frameworks")"; fail=1; fi
           if otool -L "$APP/Letterpush" | grep -q '@rpath'; then echo "::error::links an @rpath library"; fail=1; fi
           exit $fail
+
+      # Without a Mac nothing fills the String Catalog from the code: export the strings, compare them with
+      # Sources/Localizable.xcstrings, and attach the up-to-date catalog. A difference is a warning: copy the
+      # artifact's Localizable.xcstrings over Sources/Localizable.xcstrings and commit it
+      - name: Check the string catalog
+        run: |
+          xcodebuild -exportLocalizations \
+            -project Letterpush.xcodeproj \
+            -localizationPath build/localizations \
+            -exportLanguage ja \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO > build/export-localizations.log 2>&1 || { tail -50 build/export-localizations.log; exit 1; }
+          python3 .github/scripts/sync-strings.py \
+            "build/localizations/ja.xcloc/Localized Contents/ja.xliff" \
+            Sources/Localizable.xcstrings build/Localizable.xcstrings | tee build/strings-diff.txt
+          if ! cmp -s Sources/Localizable.xcstrings build/Localizable.xcstrings; then
+            echo "::warning::Sources/Localizable.xcstrings がコードの文言と合っていません。成果物 string-catalog の Localizable.xcstrings で置き換えてください"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: string-catalog
+          path: |
+            build/Localizable.xcstrings
+            build/strings-diff.txt
+            build/localizations
+          if-no-files-found: ignore
 
       - name: Test (simulator)
         run: |
