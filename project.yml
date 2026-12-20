@@ -70,6 +70,9 @@ schemes:
       targets:
         Letterpush: all
         LetterpushTests: [test]
+    # Local StoreKit testing in Xcode and the simulator (the purchases are made up; the App Store is not used)
+    run:
+      storeKitConfiguration: Apps/Letterpush/Letterpush.storekit
     test:
       targets:
         - LetterpushTests

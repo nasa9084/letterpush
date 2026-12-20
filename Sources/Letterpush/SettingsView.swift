@@ -6,6 +6,7 @@ struct SettingsView: View {
     @State private var token = ""
     @State private var confirmingReset = false
     @State private var confirmingDisconnect = false
+    @State private var showingPurchase = false
     @AppStorage(EditorSettings.syntaxKeyboardKey) private var usesSyntaxKeyboard = false
 
     var body: some View {
@@ -60,9 +61,15 @@ struct SettingsView: View {
                         Button("端末のリポジトリを作り直す") { confirmingReset = true }
                         Button("このリポジトリとの接続を外す", role: .destructive) { confirmingDisconnect = true }
                     } footer: {
-                        Text("作り直すとサーバから取り直します。接続を外すと、この端末の記事のデータとトークンを消します。")
+                        if model.repositories.count > 1 {
+                            Text("作り直すとサーバから取り直します。接続を外すと、このサイトの記事のデータとトークンをこの端末から消し、ほかのサイトに切り替えます。")
+                        } else {
+                            Text("作り直すとサーバから取り直します。接続を外すと、この端末の記事のデータとトークンを消します。")
+                        }
                     }
                 }
+                MultipleSitesSection(showingPurchase: $showingPurchase)
+                SupportSection()
                 Section {
                     Toggle("記法キーのあるキーボードを使う", isOn: $usesSyntaxKeyboard)
                 } header: {
@@ -79,6 +86,7 @@ struct SettingsView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("完了") { dismiss() } }
             }
+            .sheet(isPresented: $showingPurchase) { MultipleSitesSheet() }
             .confirmationDialog("端末のリポジトリを作り直しますか？", isPresented: $confirmingReset, titleVisibility: .visible) {
                 Button("作り直す", role: .destructive) {
                     dismiss()

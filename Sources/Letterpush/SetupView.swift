@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// First run: connect a repository, then confirm what was detected about the site.
+/// Connect a repository, then confirm what was detected about the site. The first run, and adding another site
+/// (then `onClose` is set: it shows a cancel button, and is called once the site is added or the user cancels).
 struct SetupView: View {
     @Environment(AppModel.self) private var model
+    var onClose: (() -> Void)?
     @State private var url = ""
     @State private var token = ""
     @State private var name = ""
@@ -15,6 +17,10 @@ struct SetupView: View {
     /// password's user name and then offers only the system keyboard there.
     @State private var askingToken = false
 
+    init(onClose: (() -> Void)? = nil) {
+        self.onClose = onClose
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -24,9 +30,14 @@ struct SetupView: View {
                     repositoryStep
                 }
             }
-            .navigationTitle(askingToken ? "アクセストークン" : "Letterpush")
-            .navigationBarTitleDisplayMode(askingToken ? .inline : .automatic)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(askingToken || onClose != nil ? .inline : .automatic)
             .toolbar {
+                if let onClose, !askingToken {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("キャンセル") { onClose() }
+                    }
+                }
                 if askingToken {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("戻る") {
@@ -38,9 +49,29 @@ struct SetupView: View {
                 }
             }
             .navigationDestination(item: $connection) { connection in
-                ProfileReviewView(connection: connection, token: token.trimmingCharacters(in: .whitespacesAndNewlines))
+                ProfileReviewView(connection: connection, token: token.trimmingCharacters(in: .whitespacesAndNewlines),
+                                  onStarted: onClose)
             }
         }
+        .onAppear(perform: fillAuthor)
+        .onDisappear {
+            // A connection fetched but not started leaves its files behind
+            if let connection, model.repositories.contains(where: { $0.id == connection.config.id }) == false {
+                model.abandon(connection)
+            }
+        }
+    }
+
+    /// When adding a site, start from the name and email of the open one
+    private func fillAuthor() {
+        guard onClose != nil, name.isEmpty, email.isEmpty, let author = model.config?.author else { return }
+        name = author.name
+        email = author.email
+    }
+
+    private var title: LocalizedStringKey {
+        if askingToken { return "アクセストークン" }
+        return onClose == nil ? "Letterpush" : "サイトを追加"
     }
 
     @ViewBuilder private var repositoryStep: some View {
@@ -154,12 +185,14 @@ struct ProfileReviewView: View {
     @Environment(AppModel.self) private var model
     let connection: AppModel.Connection
     let token: String
+    var onStarted: (() -> Void)?
     @State private var profile: SiteProfile
     @State private var error: String?
 
-    init(connection: AppModel.Connection, token: String) {
+    init(connection: AppModel.Connection, token: String, onStarted: (() -> Void)? = nil) {
         self.connection = connection
         self.token = token
+        self.onStarted = onStarted
         _profile = State(initialValue: connection.config.profile)
     }
 
@@ -191,6 +224,7 @@ struct ProfileReviewView: View {
     private func start() {
         do {
             try model.completeSetup(connection, profile: profile, token: token)
+            onStarted?()
         } catch {
             self.error = AppModel.describe(error)
         }
