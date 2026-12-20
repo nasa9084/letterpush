@@ -9,11 +9,11 @@ import StoreKit
 @MainActor
 final class PurchaseStore {
     /// The product in App Store Connect (non-consumable)
-    static let multipleSitesProductID = "tech.web-apps.letterpush.multisite"
+    static let multipleSitesProductID = "tech.web_apps.letterpush.multisite"
 
     /// Tips, smallest first: おやつ ¥300, コーヒー ¥800, ランチ ¥1,500 (names and prices are set in App Store Connect) (consumable: the same person can send one again)
-    static let tipProductIDs = ["tech.web-apps.letterpush.tip.small", "tech.web-apps.letterpush.tip.medium",
-                                "tech.web-apps.letterpush.tip.large"]
+    static let tipProductIDs = ["tech.web_apps.letterpush.tip.small", "tech.web_apps.letterpush.tip.medium",
+                                "tech.web_apps.letterpush.tip.large"]
 
     private(set) var product: Product?
     private(set) var tips: [Product] = []

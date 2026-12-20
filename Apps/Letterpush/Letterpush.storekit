@@ -21,7 +21,7 @@
           "locale" : "ja"
         }
       ],
-      "productID" : "tech.web-apps.letterpush.multisite",
+      "productID" : "tech.web_apps.letterpush.multisite",
       "referenceName" : "Multiple sites",
       "type" : "NonConsumable"
     },
@@ -36,7 +36,7 @@
           "locale" : "ja"
         }
       ],
-      "productID" : "tech.web-apps.letterpush.tip.small",
+      "productID" : "tech.web_apps.letterpush.tip.small",
       "referenceName" : "Tip small",
       "type" : "Consumable"
     },
@@ -51,7 +51,7 @@
           "locale" : "ja"
         }
       ],
-      "productID" : "tech.web-apps.letterpush.tip.medium",
+      "productID" : "tech.web_apps.letterpush.tip.medium",
       "referenceName" : "Tip medium",
       "type" : "Consumable"
     },
@@ -66,7 +66,7 @@
           "locale" : "ja"
         }
       ],
-      "productID" : "tech.web-apps.letterpush.tip.large",
+      "productID" : "tech.web_apps.letterpush.tip.large",
       "referenceName" : "Tip large",
       "type" : "Consumable"
     }

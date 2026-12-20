@@ -23,9 +23,9 @@ and uploads it to TestFlight (`.github/workflows/testflight.yml`, manual).
 
 One site is free with every feature. Two kinds of purchases (StoreKit 2, `Sources/Letterpush/PurchaseStore.swift`):
 
-- Multiple sites (`tech.web-apps.letterpush.multisite`, non-consumable): connect more than one repository and switch
+- Multiple sites (`tech.web_apps.letterpush.multisite`, non-consumable): connect more than one repository and switch
   between them from the site name above the post list. Without it only the open site can be used.
-- Tips (`tech.web-apps.letterpush.tip.small` / `.medium` / `.large`, consumable): in Settings, "開発を応援する".
+- Tips (`tech.web_apps.letterpush.tip.small` / `.medium` / `.large`, consumable): in Settings, "開発を応援する".
   They unlock nothing.
 
 `Apps/Letterpush/Letterpush.storekit` is the local StoreKit configuration for the simulator (multiple sites ¥500; tips ¥300 おやつ, ¥800 コーヒー, ¥1,500 ランチ).
