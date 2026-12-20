@@ -8,7 +8,9 @@ final class AccessoryBarProbeTests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-LetterpushDemoData", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         app.launch()
+        XCTAssertTrue(app.buttons["new-post"].waitForExistence(timeout: 120), "記事一覧が出ない")
         XCTAssertTrue(app.staticTexts["iPhone だけでブログを書く"].firstMatch.waitForExistence(timeout: 30))
+        sleep(1)
         app.staticTexts["iPhone だけでブログを書く"].firstMatch.tap()
         let body = app.textViews["editor-body"]
         XCTAssertTrue(body.waitForExistence(timeout: 15))
@@ -30,10 +32,9 @@ final class AccessoryBarProbeTests: XCTestCase {
         let origin = app.coordinate(withNormalizedOffset: .zero)
         func stars() -> Int { ((body.value as? String) ?? "").filter { $0 == "*" }.count }
         // Inside the button's frame, and the bar's full height across the button's slot
-        let bar = app.toolbars.firstMatch.exists ? app.toolbars.firstMatch.frame : frame
         let ys: [(String, CGFloat)] = [
-            ("bar.top+3", bar.minY + 3), ("frame.top+3", frame.minY + 3), ("frame.mid", frame.midY),
-            ("frame.bottom-3", frame.maxY - 3), ("bar.bottom-3", bar.maxY - 3),
+            ("frame.top-6", frame.minY - 6), ("frame.top+3", frame.minY + 3), ("frame.mid", frame.midY),
+            ("frame.bottom-3", frame.maxY - 3), ("frame.bottom+6", frame.maxY + 6),
         ]
         let xs: [(String, CGFloat)] = [
             ("frame.left-12", frame.minX - 12), ("frame.left+3", frame.minX + 3), ("frame.mid", frame.midX),

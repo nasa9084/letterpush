@@ -280,31 +280,39 @@ struct MarkdownTextView: UIViewRepresentable {
     }
 
     /// `compact` leaves out heading, bold, link, code and list, which a syntax keyboard has as keys;
-    /// image, the site's shortcode menu and closing the keyboard stay, since a keyboard cannot do those.
-    private func makeAccessoryBar(textView: UITextView, compact: Bool) -> UIToolbar {
-        let bar = UIToolbar(frame: CGRect(x: 0, y: 0, width: 320, height: 44))
+    /// image and the site's shortcode menu stay, since a keyboard cannot do those.
+    private func makeAccessoryBar(textView: UITextView, compact: Bool) -> UIView {
         let controller = controller
-        func item(_ symbol: String, _ label: String, _ action: @escaping @MainActor () -> Void) -> UIBarButtonItem {
-            let button = UIBarButtonItem(image: UIImage(systemName: symbol), primaryAction: UIAction { _ in action() })
+        func button(_ symbol: String, _ label: String, _ action: (@MainActor () -> Void)?,
+                    menu: UIMenu? = nil) -> UIButton {
+            var configuration = UIButton.Configuration.plain()
+            configuration.image = UIImage(systemName: symbol)
+            configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .body)
+            let button = UIButton(configuration: configuration)
+            if let action { button.addAction(UIAction { _ in action() }, for: .primaryActionTriggered) }
+            button.menu = menu
+            // A menu-only button opens its menu on tap; one with an action opens it on a long press
+            button.showsMenuAsPrimaryAction = action == nil && menu != nil
             button.accessibilityLabel = label
             return button
         }
         // Tap: none → ## → ### → #### → none. Long press: pick any level
-        let heading = item("number", "見出し") { controller.cycleHeading() }
-        heading.menu = UIMenu(title: "見出し", children: [UIDeferredMenuElement.uncached { completion in
-            MainActor.assumeIsolated {
-                let current = controller.currentHeadingLevel
-                var actions = (1...6).map { level in
-                    UIAction(title: "見出し\(level)（" + String(repeating: "#", count: level) + "）",
-                             state: level == current ? .on : .off) { _ in controller.setHeading(level) }
+        let heading = button("number", "見出し", { controller.cycleHeading() }, menu: UIMenu(title: "見出し", children: [
+            UIDeferredMenuElement.uncached { completion in
+                MainActor.assumeIsolated {
+                    let current = controller.currentHeadingLevel
+                    var actions = (1...6).map { level in
+                        UIAction(title: "見出し\(level)（" + String(repeating: "#", count: level) + "）",
+                                 state: level == current ? .on : .off) { _ in controller.setHeading(level) }
+                    }
+                    actions.append(UIAction(title: "見出しをやめる", image: UIImage(systemName: "xmark"),
+                                            attributes: current == 0 ? .disabled : []) { _ in controller.setHeading(0) })
+                    completion(actions)
                 }
-                actions.append(UIAction(title: "見出しをやめる", image: UIImage(systemName: "xmark"),
-                                        attributes: current == 0 ? .disabled : []) { _ in controller.setHeading(0) })
-                completion(actions)
-            }
-        }])
+            },
+        ]))
         // Opens a menu of the site's shortcodes on tap; built when opened, since the list loads after the editor
-        let shortcodes = UIBarButtonItem(image: UIImage(systemName: "curlybraces"), menu: UIMenu(title: "ショートコード", children: [
+        let shortcodes = button("curlybraces", "ショートコード", nil, menu: UIMenu(title: "ショートコード", children: [
             UIDeferredMenuElement.uncached { completion in
                 MainActor.assumeIsolated {
                     completion(controller.shortcodes.map { shortcode in
@@ -313,29 +321,55 @@ struct MarkdownTextView: UIViewRepresentable {
                 }
             },
         ]))
-        shortcodes.accessibilityLabel = "ショートコード"
-        let flexible = UIBarButtonItem.flexibleSpace()
         // Opens a menu on tap: a new photo, or an image the post already has
-        let image = UIBarButtonItem(image: UIImage(systemName: "photo"), menu: UIMenu(title: "画像", children: [
+        let image = button("photo", "画像", nil, menu: UIMenu(title: "画像", children: [
             UIAction(title: "写真から追加", image: UIImage(systemName: "photo.on.rectangle")) { _ in controller.onInsertImage?() },
             UIAction(title: "この記事の画像から選ぶ", image: UIImage(systemName: "photo.stack")) { _ in controller.onInsertExistingImage?() },
         ]))
-        image.accessibilityLabel = "画像"
-        if compact {
-            bar.items = [image, flexible, shortcodes]
-        } else {
-            bar.items = [
-                heading, flexible,
-                item("bold", "太字") { controller.wrap("**", "**") }, flexible,
-                item("link", "リンク") { controller.link() }, flexible,
-                image, flexible,
-                item("chevron.left.forwardslash.chevron.right", "コード") { controller.code() }, flexible,
-                item("list.bullet", "リスト") { controller.toggleLinePrefix("- ") }, flexible,
-                shortcodes,
-            ]
-        }
-        return bar
+        let buttons: [UIButton] = compact ? [image, shortcodes] : [
+            heading,
+            button("bold", "太字") { controller.wrap("**", "**") },
+            button("link", "リンク") { controller.link() },
+            image,
+            button("chevron.left.forwardslash.chevron.right", "コード") { controller.code() },
+            button("list.bullet", "リスト") { controller.toggleLinePrefix("- ") },
+            shortcodes,
+        ]
+        return KeyboardAccessoryBar(buttons: buttons, spread: !compact)
     }
+}
+
+/// The row of buttons above the keyboard. Plain buttons rather than a UIToolbar: since iOS 26 a toolbar draws
+/// each item as a small glass capsule and only part of it takes a tap, so most of the row did nothing when
+/// pressed. Here every button fills its whole share of the row, top to bottom, and a tap anywhere in it counts.
+final class KeyboardAccessoryBar: UIView {
+    static let height: CGFloat = 44
+
+    /// `spread`: the buttons share the whole width. Otherwise (two buttons) they sit at the two ends
+    init(buttons: [UIButton], spread: Bool) {
+        super.init(frame: CGRect(x: 0, y: 0, width: 320, height: Self.height))
+        autoresizingMask = .flexibleWidth
+        let row = UIStackView(arrangedSubviews: buttons)
+        row.axis = .horizontal
+        row.alignment = .fill
+        row.distribution = spread ? .fillEqually : .equalSpacing
+        row.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(row)
+        NSLayoutConstraint.activate([
+            row.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 4),
+            row.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -4),
+            row.topAnchor.constraint(equalTo: topAnchor),
+            row.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+        for button in buttons {
+            // Wide enough to hit even at the two ends of the compact bar
+            button.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.height).isActive = true
+        }
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override var intrinsicContentSize: CGSize { CGSize(width: UIView.noIntrinsicMetric, height: Self.height) }
 }
 
 extension UITextContentType {

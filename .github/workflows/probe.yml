@@ -5,6 +5,11 @@ on:
 permissions: {}
 jobs:
   probe:
+    name: probe (${{ matrix.variant }})
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [before, after]
     runs-on: xcode-27
     timeout-minutes: 45
     permissions:
@@ -13,6 +18,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Use main's accessory bar
+        if: matrix.variant == 'before'
+        run: git checkout origin/main -- Sources/Letterpush/MarkdownTextView.swift
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: Vendor
@@ -23,12 +32,12 @@ jobs:
         run: |
           UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS-[0-9]+-[0-9]+$"))] | sort_by(.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | [(.a|tonumber),(.b|tonumber)]) | last | .value | map(select(.name | test("iPhone.* Pro$"))) | last | .udid')
           xcrun simctl list devices | grep "$UDID"
-          xcodebuild test -project Letterpush.xcodeproj -scheme Screenshots -destination "platform=iOS Simulator,id=$UDID" \
+          xcodebuild test -retry-tests-on-failure -test-iterations 2 -project Letterpush.xcodeproj -scheme Screenshots -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath build/DerivedData -only-testing:ScreenshotUITests/AccessoryBarProbeTests \
             -resultBundlePath build/probe.xcresult 2>&1 | grep -E "ACCESSORY|HIT|miss|frame|exists=|Test Case|error" || true
           mkdir -p build/att && xcrun xcresulttool export attachments --path build/probe.xcresult --output-path build/att || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: probe
+          name: probe-${{ matrix.variant }}
           path: build/att
