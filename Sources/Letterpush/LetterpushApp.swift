@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct LetterpushApp: App {
     @State private var model: AppModel
+    @State private var store = PurchaseStore()
 
     init() {
         #if DEBUG
@@ -15,6 +16,7 @@ struct LetterpushApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .environment(store)
         }
     }
 }
@@ -29,6 +31,8 @@ struct RootView: View {
                 SetupView()
             } else {
                 MainView()
+                    // Another site: start again with nothing selected
+                    .id(model.config?.id)
             }
         }
         .overlay(alignment: .bottom) { ToastView() }

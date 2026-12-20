@@ -1,0 +1,87 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+
+    ]
+  },
+  "identifier" : "4C505348",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "980",
+      "familyShareable" : false,
+      "internalID" : "4C505301",
+      "localizations" : [
+        {
+          "description" : "サイトをいくつでもつないで切り替えられます",
+          "displayName" : "複数のサイト",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "tech.web-apps.letterpush.multisite",
+      "referenceName" : "Multiple sites",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "300",
+      "familyShareable" : false,
+      "internalID" : "4C505311",
+      "localizations" : [
+        {
+          "description" : "開発者にコーヒーを1杯",
+          "displayName" : "コーヒー1杯",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "tech.web-apps.letterpush.tip.small",
+      "referenceName" : "Tip small",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "800",
+      "familyShareable" : false,
+      "internalID" : "4C505312",
+      "localizations" : [
+        {
+          "description" : "開発者にランチを",
+          "displayName" : "ランチ",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "tech.web-apps.letterpush.tip.medium",
+      "referenceName" : "Tip medium",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "1500",
+      "familyShareable" : false,
+      "internalID" : "4C505313",
+      "localizations" : [
+        {
+          "description" : "開発者にごちそうを",
+          "displayName" : "ごちそう",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "tech.web-apps.letterpush.tip.large",
+      "referenceName" : "Tip large",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "",
+    "_developerTeamID" : "N39449B642",
+    "_locale" : "ja_JP",
+    "_storefront" : "JPN"
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

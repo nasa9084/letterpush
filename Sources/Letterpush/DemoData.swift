@@ -109,10 +109,7 @@ enum DemoData {
 
         """, of: draft)
 
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try FileManager.default.createDirectory(at: AppModel.configURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try encoder.encode(config).write(to: AppModel.configURL, options: .atomic)
+        try RepositoryList(repositories: [config], currentID: config.id).save(to: AppModel.listURL)
     }
 
     /// A small abstract picture (sky, sun and hills) in colors that depend on `seed`

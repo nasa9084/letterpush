@@ -21,11 +21,14 @@ struct MainView: View {
 
 struct PostListView: View {
     @Environment(AppModel.self) private var model
+    @Environment(PurchaseStore.self) private var store
     @Binding var selection: String?
     @State private var search = ""
     @State private var showingNewPost = false
     @State private var showingChanges = false
     @State private var showingSettings = false
+    @State private var addingSite = false
+    @State private var showingPurchase = false
     @State private var discarding: Post?
 
     var body: some View {
@@ -64,6 +67,7 @@ struct PostListView: View {
         .navigationTitle(model.config?.displayName ?? "Letterpush")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) { siteMenu }
             ToolbarItem(placement: .topBarLeading) {
                 Button { showingSettings = true } label: { Image(systemName: "gearshape") }
                     .accessibilityLabel("設定")
@@ -88,12 +92,64 @@ struct PostListView: View {
         .sheet(isPresented: $showingSettings) {
             SettingsView()
         }
+        .sheet(isPresented: $addingSite) {
+            SetupView { addingSite = false }
+        }
+        .sheet(isPresented: $showingPurchase) {
+            MultipleSitesSheet()
+        }
         .confirmationDialog("未 commit の変更を取り消しますか？", isPresented: Binding(get: { discarding != nil }, set: { if !$0 { discarding = nil } }),
                             titleVisibility: .visible, presenting: discarding) { post in
             Button("取り消す", role: .destructive) { discard(post) }
         } message: { post in
             Text("「\(post.title)」の、まだ commit していない変更（画像を含む）がなくなります。")
         }
+    }
+
+    /// The site's name, which opens the list of sites to move to another or add one
+    private var siteMenu: some View {
+        Menu {
+            Section("サイト") {
+                ForEach(model.repositories, id: \.id) { repository in
+                    Button {
+                        if model.canSwitchRepository(unlocked: store.isUnlocked) {
+                            model.switchRepository(to: repository.id)
+                        } else {
+                            showingPurchase = true
+                        }
+                    } label: {
+                        if repository.id == model.config?.id {
+                            Label(repository.displayName, systemImage: "checkmark")
+                        } else {
+                            Text(repository.displayName)
+                        }
+                    }
+                    .disabled(model.isBusy)
+                }
+            }
+            Button {
+                if model.canAddRepository(unlocked: store.isUnlocked) {
+                    addingSite = true
+                } else {
+                    showingPurchase = true
+                }
+            } label: {
+                Label("サイトを追加", systemImage: "plus")
+            }
+            .accessibilityIdentifier("add-site")
+        } label: {
+            HStack(spacing: 4) {
+                Text(model.config?.displayName ?? "Letterpush")
+                    .font(.headline)
+                    .lineLimit(1)
+                Image(systemName: "chevron.down.circle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .foregroundStyle(.primary)
+        }
+        .accessibilityLabel("サイトを切り替える")
+        .accessibilityIdentifier("site-menu")
     }
 
     private func row(_ post: Post) -> some View {
