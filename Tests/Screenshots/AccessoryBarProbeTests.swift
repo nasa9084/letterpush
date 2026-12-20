@@ -26,24 +26,28 @@ final class AccessoryBarProbeTests: XCTestCase {
             let e = app.buttons[label].firstMatch
             log += "\(label): exists=\(e.exists) frame=\(e.exists ? e.frame : .zero)\n"
         }
-        let menu = app.buttons["editor-menu"].firstMatch
+        let menu = app.buttons["BottomOverflowBarButtonItem"].firstMatch
         log += "editor-menu: exists=\(menu.exists) frame=\(menu.exists ? menu.frame : .zero)\n"
         for kb in app.keyboards.allElementsBoundByIndex { log += "keyboard frame=\(kb.frame)\n" }
 
         let origin = app.coordinate(withNormalizedOffset: .zero)
-        let frame = menu.frame
-        for (name, y) in [("top+4", frame.minY + 4), ("mid", frame.midY), ("bottom-4", frame.maxY - 4)] {
-            origin.withOffset(CGVector(dx: frame.midX, dy: y)).tap()
-            let opened = app.buttons["変更と commit"].firstMatch.waitForExistence(timeout: 3)
-            log += "tap editor-menu \(name) y=\(Int(y)): \(opened ? "HIT" : "miss")\n"
-            if opened {
-                attach("probe-menu-\(name)")
-                // Close the menu
-                origin.withOffset(CGVector(dx: app.frame.midX, dy: app.frame.minY + 120)).tap()
-                sleep(1)
-            }
-            if !bold.exists { body.tap(); _ = bold.waitForExistence(timeout: 5); sleep(1) }
+        // A tap in the gap between two of the bar's buttons, over the body text: if it reaches the text view,
+        // the cursor moves to the line under it, and "Z" is typed there
+        let left = app.buttons["太字"].firstMatch.frame, right = app.buttons["リンク"].firstMatch.frame
+        let gap = CGPoint(x: (left.maxX + right.minX) / 2, y: left.midY)
+        origin.withOffset(CGVector(dx: gap.x, dy: gap.y)).tap()
+        sleep(1)
+        app.typeText("Z")
+        sleep(1)
+        let text = (body.value as? String) ?? ""
+        if let z = text.firstIndex(of: "Z") {
+            let lineStart = text[..<z].lastIndex(of: "\n").map { text.index(after: $0) } ?? text.startIndex
+            let lineEnd = text[z...].firstIndex(of: "\n") ?? text.endIndex
+            log += "gap tap at \(gap): Z typed in line [\(text[lineStart..<lineEnd])]\n"
+        } else {
+            log += "gap tap at \(gap): no Z\n"
         }
+        attach("probe-gap")
 
         func stars() -> Int { ((body.value as? String) ?? "").filter { $0 == "*" }.count }
         let before = stars()
@@ -52,10 +56,10 @@ final class AccessoryBarProbeTests: XCTestCase {
         log += "tap 太字: \(stars() > before ? "HIT" : "miss")\n"
 
         print("ACCESSORY-PROBE\n" + log)
-        let text = XCTAttachment(string: log)
-        text.name = "probe-log"
-        text.lifetime = .keepAlways
-        add(text)
+        let logAttachment = XCTAttachment(string: log)
+        logAttachment.name = "probe-log"
+        logAttachment.lifetime = .keepAlways
+        add(logAttachment)
     }
 
     private func attach(_ name: String) {
