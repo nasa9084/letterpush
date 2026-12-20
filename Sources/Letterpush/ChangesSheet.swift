@@ -247,7 +247,7 @@ struct DiffView: View {
     }
 
     private func row(_ mark: String, _ text: String, _ background: Color) -> some View {
-        Text("\(mark) \(text)")
+        Text(verbatim: "\(mark) \(text)")
             .font(.caption.monospaced())
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, alignment: .leading)

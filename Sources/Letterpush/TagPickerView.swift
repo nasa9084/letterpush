@@ -42,7 +42,7 @@ struct TagPickerView: View {
                         HStack {
                             Text(item.tag).foregroundStyle(.primary)
                             Spacer()
-                            Text("\(item.count)").font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: "\(item.count)").font(.caption).foregroundStyle(.secondary)
                             if selected.contains(item.tag) { Image(systemName: "checkmark").foregroundStyle(.tint) }
                         }
                     }

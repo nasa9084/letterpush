@@ -54,7 +54,7 @@ struct ImageImportSheet: View {
                                 .keyboardType(.asciiCapable)
                                 .font(.body.monospaced())
                                 .accessibilityIdentifier("image-name")
-                            Text(".\(prepared.fileExtension)")
+                            Text(verbatim: ".\(prepared.fileExtension)")
                                 .font(.body.monospaced())
                                 .foregroundStyle(.secondary)
                         }

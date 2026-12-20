@@ -45,7 +45,7 @@ struct NewPostSheet: View {
                             HStack {
                                 Image(uiImage: image).resizable().scaledToFill()
                                     .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 6))
-                                Text("\(cover.baseName).\(cover.prepared.fileExtension)").font(.callout.monospaced())
+                                Text(verbatim: "\(cover.baseName).\(cover.prepared.fileExtension)").font(.callout.monospaced())
                                 Spacer()
                                 Button("外す", role: .destructive) { self.cover = nil }
                             }

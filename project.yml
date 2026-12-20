@@ -11,7 +11,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1"
     SWIFT_VERSION: "5.0"
-    # Strings in code go to Sources/Localizable.xcstrings (see .github/scripts/sync-strings.py)
+    # Strings in code go to Sources/Localizable.xcstrings (CI fills it: build.yml, "Check the string catalog")
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
     # Apple Developer Program team ID (not a secret). Used only to sign for the App Store (.github/workflows/testflight.yml)

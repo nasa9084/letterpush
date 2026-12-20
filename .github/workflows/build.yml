@@ -52,9 +52,9 @@ jobs:
             build | grep -E '(error|warning:|BUILD)' || true
           test -d build/Build/Products/Release-iphoneos/Letterpush.app
 
-      # Without a Mac nothing fills the String Catalog from the code: export the strings, compare them with
-      # Sources/Localizable.xcstrings, and attach the up-to-date catalog. A difference is a warning: copy the
-      # artifact's Localizable.xcstrings over Sources/Localizable.xcstrings and commit it
+      # Without a Mac nothing fills the String Catalog from the code. Exporting the localizations does:
+      # Xcode extracts every localizable string and writes Sources/Localizable.xcstrings in place.
+      # A difference is a warning: take the artifact's Localizable.xcstrings over Sources/ and commit it
       - name: Check the string catalog
         run: |
           xcodebuild -exportLocalizations \
@@ -63,10 +63,11 @@ jobs:
             -exportLanguage ja \
             -sdk iphoneos \
             CODE_SIGNING_ALLOWED=NO > build/export-localizations.log 2>&1 || { tail -50 build/export-localizations.log; exit 1; }
-          python3 .github/scripts/sync-strings.py \
-            "build/localizations/ja.xcloc/Localized Contents/ja.xliff" \
-            Sources/Localizable.xcstrings build/Localizable.xcstrings | tee build/strings-diff.txt
-          if ! cmp -s Sources/Localizable.xcstrings build/Localizable.xcstrings; then
+          mkdir -p build/string-catalog
+          cp Sources/Localizable.xcstrings build/string-catalog/
+          if ! git diff --quiet -- Sources/Localizable.xcstrings; then
+            git diff --stat -- Sources/Localizable.xcstrings
+            git diff -- Sources/Localizable.xcstrings | grep -E '^[-+]    "' || true
             echo "::warning::Sources/Localizable.xcstrings がコードの文言と合っていません。成果物 string-catalog の Localizable.xcstrings で置き換えてください"
           fi
 
@@ -74,10 +75,7 @@ jobs:
         if: always()
         with:
           name: string-catalog
-          path: |
-            build/Localizable.xcstrings
-            build/strings-diff.txt
-            build/localizations
+          path: build/string-catalog/Localizable.xcstrings
           if-no-files-found: ignore
 
       - name: Check the built app
