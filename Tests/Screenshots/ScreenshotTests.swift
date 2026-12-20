@@ -47,7 +47,13 @@ final class ScreenshotTests: XCTestCase {
         let changes = app.buttons["変更と commit"].firstMatch
         XCTAssertTrue(changes.waitForExistence(timeout: 5))
         changes.tap()
-        XCTAssertTrue(app.buttons["commit-and-push"].firstMatch.waitForExistence(timeout: 10), "変更の画面が出ない")
+        XCTAssertTrue(app.staticTexts["commit メッセージ"].firstMatch.waitForExistence(timeout: 10), "変更の画面が出ない")
+        // On a short display (the iPhone Duo outer display) the buttons are below the fold: the list has not made them yet
+        let commitAndPush = app.buttons["commit-and-push"].firstMatch
+        for _ in 0..<4 where !commitAndPush.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(commitAndPush.waitForExistence(timeout: 5), "commit して push のボタンが出ない")
         sleep(1)
         snapshot("05-commit")
     }

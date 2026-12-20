@@ -35,10 +35,61 @@ struct PendingConflicts: Identifiable {
     let retry: ([String: BlogWorkspace.Resolution]) async -> Void
 }
 
+/// Every connected repository and which one is open. Saved as one file.
+struct RepositoryList: Codable, Equatable {
+    var repositories: [RepositoryConfig] = []
+    var currentID: UUID?
+
+    /// The open repository; the first one when the saved choice is gone
+    var current: RepositoryConfig? { repositories.first { $0.id == currentID } ?? repositories.first }
+
+    /// Adds the repository, or replaces the one with the same id
+    mutating func upsert(_ config: RepositoryConfig) {
+        if let index = repositories.firstIndex(where: { $0.id == config.id }) {
+            repositories[index] = config
+        } else {
+            repositories.append(config)
+        }
+    }
+
+    /// Removes the repository. When it was the open one, the first of the rest is opened
+    mutating func remove(_ id: UUID) {
+        repositories.removeAll { $0.id == id }
+        if currentID == id || !repositories.contains(where: { $0.id == currentID }) { currentID = repositories.first?.id }
+    }
+
+    /// Reads the list, or the one repository saved by versions before multiple sites (`legacyURL`), which it moves into
+    /// a new list file
+    static func load(from url: URL, legacyURL: URL) -> RepositoryList {
+        let decoder = JSONDecoder()
+        if let data = try? Data(contentsOf: url), let list = try? decoder.decode(RepositoryList.self, from: data) {
+            return list
+        }
+        guard let data = try? Data(contentsOf: legacyURL), let config = try? decoder.decode(RepositoryConfig.self, from: data) else {
+            return RepositoryList()
+        }
+        let list = RepositoryList(repositories: [config], currentID: config.id)
+        if (try? list.save(to: url)) != nil { try? FileManager.default.removeItem(at: legacyURL) }
+        return list
+    }
+
+    func save(to url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try encoder.encode(self).write(to: url, options: .atomic)
+    }
+}
+
 @Observable
 @MainActor
 final class AppModel {
-    private(set) var config: RepositoryConfig?
+    /// How many sites can be connected without the multiple sites purchase
+    static let freeRepositoryLimit = 1
+
+    private(set) var list = RepositoryList()
+    var config: RepositoryConfig? { list.current }
+    var repositories: [RepositoryConfig] { list.repositories }
     private(set) var workspace: BlogWorkspace?
     private(set) var posts: [Post] = []
     private(set) var uncommittedPosts: Set<String> = []
@@ -51,12 +102,19 @@ final class AppModel {
     var pendingConflicts: PendingConflicts?
 
     init() {
-        if let data = try? Data(contentsOf: Self.configURL), let config = try? JSONDecoder().decode(RepositoryConfig.self, from: data) {
-            self.config = config
+        list = RepositoryList.load(from: Self.listURL, legacyURL: Self.legacyConfigURL)
+        if let config {
             workspace = try? Self.openWorkspace(config)
             refresh()
         }
     }
+
+    /// Whether another site can be connected (the free limit, or the multiple sites purchase)
+    func canAddRepository(unlocked: Bool) -> Bool { unlocked || repositories.count < Self.freeRepositoryLimit }
+
+    /// Whether the user can move to another site. Without the purchase only the open one is usable (after a refund,
+    /// the other sites stay on the device until the purchase is restored or they are removed)
+    func canSwitchRepository(unlocked: Bool) -> Bool { unlocked }
 
     var token: String? { config.flatMap { TokenStore.token(for: $0.tokenAccount) } }
 
@@ -117,11 +175,31 @@ final class AppModel {
         var config = connection.config
         config.profile = profile
         TokenStore.setToken(token, for: config.tokenAccount)
-        try save(config)
+        var list = self.list
+        list.upsert(config)
+        list.currentID = config.id
+        try save(list)
         connection.workspace.profile = profile
         workspace = connection.workspace
         refresh()
         dataVersion += 1
+    }
+
+    /// Opens another connected site. Nothing is lost: each site keeps its own files, commits and token
+    func switchRepository(to id: UUID) {
+        guard !isBusy, id != config?.id, let target = repositories.first(where: { $0.id == id }) else { return }
+        var list = self.list
+        list.currentID = id
+        do {
+            let workspace = try Self.openWorkspace(target)
+            try save(list)
+            self.workspace = workspace
+            pendingConflicts = nil
+            refresh()
+            dataVersion += 1
+        } catch {
+            show(error)
+        }
     }
 
     /// Removes a half-finished connection's files.
@@ -129,25 +207,34 @@ final class AppModel {
         try? FileManager.default.removeItem(at: Self.directory(for: connection.config.id))
     }
 
-    /// Forgets the repository: settings, token and the files on this device.
+    /// Forgets the open repository: settings, token and the files on this device. Another connected site, if any,
+    /// is opened in its place.
     func disconnect() {
         guard let config else { return }
         TokenStore.setToken(nil, for: config.tokenAccount)
         try? FileManager.default.removeItem(at: Self.directory(for: config.id))
-        try? FileManager.default.removeItem(at: Self.configURL)
-        self.config = nil
+        var list = self.list
+        list.remove(config.id)
+        try? save(list)
         workspace = nil
         posts = []
         uncommittedPosts = []
         unpushedPosts = []
         unpushedCount = 0
+        if let next = self.config {
+            workspace = try? Self.openWorkspace(next)
+            refresh()
+        }
+        dataVersion += 1
     }
 
     func update(_ change: (inout RepositoryConfig) -> Void) {
         guard var config else { return }
         change(&config)
+        var list = self.list
+        list.upsert(config)
         do {
-            try save(config)
+            try save(list)
             workspace?.profile = config.profile
             workspace?.author = config.author
             refresh()
@@ -260,12 +347,9 @@ final class AppModel {
 
     // MARK: Storage
 
-    private func save(_ config: RepositoryConfig) throws {
-        try FileManager.default.createDirectory(at: Self.configURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try encoder.encode(config).write(to: Self.configURL, options: .atomic)
-        self.config = config
+    private func save(_ list: RepositoryList) throws {
+        try list.save(to: Self.listURL)
+        self.list = list
     }
 
     private static var supportDirectory: URL {
@@ -273,7 +357,11 @@ final class AppModel {
             ?? FileManager.default.temporaryDirectory
     }
 
-    static var configURL: URL { supportDirectory.appendingPathComponent("repository.json") }
+    /// Every connected repository
+    static var listURL: URL { supportDirectory.appendingPathComponent("repositories.json") }
+
+    /// The one repository of versions before multiple sites; moved into `listURL` on the first launch
+    static var legacyConfigURL: URL { supportDirectory.appendingPathComponent("repository.json") }
 
     static func directory(for id: UUID) -> URL {
         supportDirectory.appendingPathComponent("Repositories/\(id.uuidString)", isDirectory: true)
