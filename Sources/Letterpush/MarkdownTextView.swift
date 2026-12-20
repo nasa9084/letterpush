@@ -285,7 +285,9 @@ struct MarkdownTextView: UIViewRepresentable {
         let controller = controller
         func button(_ symbol: String, _ label: String, _ action: (@MainActor () -> Void)?,
                     menu: UIMenu? = nil) -> UIButton {
-            var configuration = UIButton.Configuration.plain()
+            // The glass circles the system's own toolbars use since iOS 26
+            var configuration: UIButton.Configuration
+            if #available(iOS 26.0, *) { configuration = .glass() } else { configuration = .plain() }
             configuration.image = UIImage(systemName: symbol)
             configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .body)
             let button = UIButton(configuration: configuration)
@@ -335,24 +337,25 @@ struct MarkdownTextView: UIViewRepresentable {
             button("list.bullet", "リスト") { controller.toggleLinePrefix("- ") },
             shortcodes,
         ]
-        return KeyboardAccessoryBar(buttons: buttons, spread: !compact)
+        return KeyboardAccessoryBar(buttons: buttons)
     }
 }
 
-/// The row of buttons above the keyboard. Plain buttons rather than a UIToolbar: since iOS 26 a toolbar draws
-/// each item as a small glass capsule and only part of it takes a tap, so most of the row did nothing when
-/// pressed. Here every button fills its whole share of the row, top to bottom, and a tap anywhere in it counts.
+/// The row of buttons above the keyboard. It spans the keyboard's whole width but has no background, so the
+/// screen shows through around its buttons; a tap there must reach what is shown (see hitTest). A UIToolbar
+/// took those taps itself: on the iPhone Duo outer display the editor's "…" menu button sits right above the
+/// keyboard, beside the bar's buttons, and most of it could not be pressed.
 final class KeyboardAccessoryBar: UIView {
     static let height: CGFloat = 44
 
-    /// `spread`: the buttons share the whole width. Otherwise (two buttons) they sit at the two ends
-    init(buttons: [UIButton], spread: Bool) {
+    /// The buttons are spread over the width, the first and last at the two ends
+    init(buttons: [UIButton]) {
         super.init(frame: CGRect(x: 0, y: 0, width: 320, height: Self.height))
         autoresizingMask = .flexibleWidth
         let row = UIStackView(arrangedSubviews: buttons)
         row.axis = .horizontal
-        row.alignment = .fill
-        row.distribution = spread ? .fillEqually : .equalSpacing
+        row.alignment = .center
+        row.distribution = .equalSpacing
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
         NSLayoutConstraint.activate([
@@ -362,12 +365,18 @@ final class KeyboardAccessoryBar: UIView {
             row.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
         for button in buttons {
-            // Wide enough to hit even at the two ends of the compact bar
-            button.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.height).isActive = true
+            button.widthAnchor.constraint(equalToConstant: Self.height).isActive = true
+            button.heightAnchor.constraint(equalToConstant: Self.height).isActive = true
         }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    /// Only the buttons take touches; anywhere else the touch goes on to the app's window below the keyboard's
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let view = super.hitTest(point, with: event)
+        return view === self || view is UIStackView ? nil : view
+    }
 
     override var intrinsicContentSize: CGSize { CGSize(width: UIView.noIntrinsicMetric, height: Self.height) }
 }
