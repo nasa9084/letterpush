@@ -91,7 +91,8 @@ jobs:
           expect ITSAppUsesNonExemptEncryption "$(get ITSAppUsesNonExemptEncryption)" false
           # The UI's own language; other languages are added to Sources/Localizable.xcstrings
           expect CFBundleDevelopmentRegion "$(get CFBundleDevelopmentRegion)" ja
-          [ -f "$APP/ja.lproj/Localizable.strings" ] || { echo "::error::ja.lproj/Localizable.strings がない（String Catalog が空？）"; fail=1; }
+          # What the String Catalog compiled to (Japanese strings equal to their keys may need no file)
+          find "$APP" \( -name '*.lproj' -o -name 'Localizable*' \) -maxdepth 2 | sed "s|$APP/||"
           # App Store upload needs the icon in the asset catalog
           expect CFBundleIconName "$(get CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName)" AppIcon
           [ -f "$APP/PrivacyInfo.xcprivacy" ] || { echo "::error::PrivacyInfo.xcprivacy がない"; fail=1; }
