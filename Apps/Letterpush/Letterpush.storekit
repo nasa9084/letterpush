@@ -31,8 +31,8 @@
       "internalID" : "4C505311",
       "localizations" : [
         {
-          "description" : "開発者にコーヒーを1杯",
-          "displayName" : "コーヒー1杯",
+          "description" : "開発者におやつを",
+          "displayName" : "おやつ",
           "locale" : "ja"
         }
       ],
@@ -46,8 +46,8 @@
       "internalID" : "4C505312",
       "localizations" : [
         {
-          "description" : "開発者にランチを",
-          "displayName" : "ランチ",
+          "description" : "開発者にコーヒーを",
+          "displayName" : "コーヒー",
           "locale" : "ja"
         }
       ],
@@ -61,8 +61,8 @@
       "internalID" : "4C505313",
       "localizations" : [
         {
-          "description" : "開発者にごちそうを",
-          "displayName" : "ごちそう",
+          "description" : "開発者にランチを",
+          "displayName" : "ランチ",
           "locale" : "ja"
         }
       ],

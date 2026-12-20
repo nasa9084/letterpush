@@ -28,4 +28,4 @@ One site is free with every feature. Two kinds of purchases (StoreKit 2, `Source
 - Tips (`tech.web-apps.letterpush.tip.small` / `.medium` / `.large`, consumable): in Settings, "開発を応援する".
   They unlock nothing.
 
-`Apps/Letterpush/Letterpush.storekit` is the local StoreKit configuration for the simulator (multiple sites ¥500; tip prices are placeholders).
+`Apps/Letterpush/Letterpush.storekit` is the local StoreKit configuration for the simulator (multiple sites ¥500; tips ¥300 おやつ, ¥800 コーヒー, ¥1,500 ランチ).

@@ -158,9 +158,9 @@ struct SupportSection: View {
 
     private func symbol(for product: Product) -> String {
         switch PurchaseStore.tipProductIDs.firstIndex(of: product.id) {
-        case 0: "cup.and.saucer"
-        case 1: "fork.knife"
-        default: "gift"
+        case 0: "birthday.cake"
+        case 1: "cup.and.saucer"
+        default: "fork.knife"
         }
     }
 
