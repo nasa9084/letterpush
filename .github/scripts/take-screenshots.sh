@@ -33,7 +33,7 @@ done
 }
 xcrun simctl list devices | grep "$UDID"
 
-destination=(-project Letterpush.xcodeproj -scheme Screenshots -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/DerivedData)
+destination=(-project Typepush.xcodeproj -scheme Screenshots -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/DerivedData)
 mkdir -p build
 xcodebuild build-for-testing "${destination[@]}" -resultBundlePath build/screenshots-build.xcresult 2>&1 \
   | grep -E "error:|warning: .*DemoData|BUILD (SUCCEEDED|FAILED)" || true

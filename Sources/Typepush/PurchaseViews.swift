@@ -145,7 +145,7 @@ struct SupportSection: View {
             if let error {
                 Text(error).foregroundStyle(.red)
             } else {
-                Text("Letterpushの開発を応援できます。機能は変わりません。何度でも送れます。")
+                Text("Typepushの開発を応援できます。機能は変わりません。何度でも送れます。")
             }
         }
         .alert("ありがとうございます！", isPresented: $thanked) {

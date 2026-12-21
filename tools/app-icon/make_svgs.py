@@ -1,4 +1,4 @@
-# App icon sources: a serif "L" (the main line) with a branch that leaves its foot,
+# App icon sources: a serif "T" (the main line) with a branch that leaves its foot,
 # passes a commit and ends in an upward arrow (push), printed on paper.
 # Writes light.svg, dark.svg and tinted.svg into the directory given as the argument;
 # render.js turns them into the 1024x1024 PNGs of the asset catalog.
@@ -9,9 +9,9 @@ out = sys.argv[1]
 PAPER, INK, RED = "#F3EEE3", "#232D42", "#C4472F"
 DARK_BG, DARK_INK, DARK_RED = "#18202F", "#EDE6D6", "#E0664B"
 
-# The L: bracketed serifs, foot cut where the branch takes over
-L = ("M236,270 H504 V314 H474 Q440,314 440,348 V716 H606 V760 H236 V716 H266 "
-     "Q300,716 300,682 V348 Q300,314 266,314 H236 Z")
+# The T: a crossbar with dropped serifs, a stem whose foot runs right into the branch
+T = ("M168,270 H548 V392 H532 Q526,334 476,330 H428 V682 Q428,716 462,716 H606 V760 H254 V716 "
+     "Q288,716 288,682 V330 H240 Q190,334 184,392 H168 Z")
 # The branch: leaves the foot, turns up and ends in the arrow head
 BRANCH = ("M600,716 H638 Q664,716 664,690 V420 H574 L688,252 L802,420 H712 V700 "
           "Q712,760 652,760 H600 Z")
@@ -52,11 +52,11 @@ def commit(color, hole):
 
 icons = {
     "light": svg('<rect width="1024" height="1024" filter="url(#paper)"/>'
-                 f'<g filter="url(#press)">{shape(L, INK)}{shape(BRANCH, RED)}{commit(RED, PAPER)}</g>',
+                 f'<g filter="url(#press)">{shape(T, INK)}{shape(BRANCH, RED)}{commit(RED, PAPER)}</g>',
                  PAPER, PRESS_DEFS),
-    "dark": svg(shape(L, DARK_INK) + shape(BRANCH, DARK_RED) + commit(DARK_RED, DARK_BG), DARK_BG),
+    "dark": svg(shape(T, DARK_INK) + shape(BRANCH, DARK_RED) + commit(DARK_RED, DARK_BG), DARK_BG),
     # Tinted: iOS colors the whole icon itself, so one shade for everything
-    "tinted": svg(shape(L, "#FFFFFF") + shape(BRANCH, "#FFFFFF") + commit("#FFFFFF", "#000000"), "#000000"),
+    "tinted": svg(shape(T, "#FFFFFF") + shape(BRANCH, "#FFFFFF") + commit("#FFFFFF", "#000000"), "#000000"),
 }
 for name, text in icons.items():
     with open(os.path.join(out, f"{name}.svg"), "w") as f:

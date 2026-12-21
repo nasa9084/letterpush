@@ -64,7 +64,7 @@ struct PostListView: View {
                                        description: Text("＋ で最初の記事を書けます。"))
             }
         }
-        .navigationTitle(model.config?.displayName ?? "Letterpush")
+        .navigationTitle(model.config?.displayName ?? "Typepush")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { siteMenu }
@@ -139,7 +139,7 @@ struct PostListView: View {
             .accessibilityIdentifier("add-site")
         } label: {
             HStack(spacing: 4) {
-                Text(model.config?.displayName ?? "Letterpush")
+                Text(model.config?.displayName ?? "Typepush")
                     .font(.headline)
                     .lineLimit(1)
                 Image(systemName: "chevron.down.circle.fill")

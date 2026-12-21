@@ -2,13 +2,13 @@
 import Foundation
 import UIKit
 
-/// A made-up blog for the App Store screenshots. Used only when a Debug build is launched with `-LetterpushDemoData`
+/// A made-up blog for the App Store screenshots. Used only when a Debug build is launched with `-TypepushDemoData`
 /// (the screenshot UI test does this); never compiled into a Release build.
 /// It replaces the connected repository with a local one (the remote URL is a reserved example domain, so nothing
 /// is ever fetched or pushed), so it is meant for a simulator only.
 @MainActor
 enum DemoData {
-    static let argument = "-LetterpushDemoData"
+    static let argument = "-TypepushDemoData"
 
     static var isActive: Bool { ProcessInfo.processInfo.arguments.contains(argument) }
 
@@ -36,7 +36,7 @@ enum DemoData {
         profile.coverKey = "cover.image"
         profile.coverExtras = ["cover.relative": "true"]
         profile.placeholderTag = "untagged"
-        let author = LocalRepository.Author(name: "Letterpush", email: "letterpush@example.com")
+        let author = LocalRepository.Author(name: "Typepush", email: "typepush@example.com")
         let config = RepositoryConfig(id: id, remoteURL: URL(string: "https://git.example.com/me/blog")!, branch: "main",
                                       author: author, profile: profile, hooks: PushHooks(), images: ImageProcessor.Settings())
 

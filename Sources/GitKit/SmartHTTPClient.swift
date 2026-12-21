@@ -17,7 +17,7 @@ struct SmartHTTPClient {
     let token: String?
     var session: URLSession = .shared
 
-    static let agent = "letterpush/0.1"
+    static let agent = "typepush/0.1"
 
     struct FetchResult {
         /// Raw packfile bytes

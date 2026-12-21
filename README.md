@@ -1,4 +1,4 @@
-# Letterpush
+# Typepush
 
 An iOS editor for blogs built with static site generators (Hugo first).
 Write posts in Markdown, add photos, and commit and push them to the blog's git repository.
@@ -21,11 +21,11 @@ and uploads it to TestFlight (`.github/workflows/testflight.yml`, manual).
 
 ## In-app purchases
 
-One site is free with every feature. Two kinds of purchases (StoreKit 2, `Sources/Letterpush/PurchaseStore.swift`):
+One site is free with every feature. Two kinds of purchases (StoreKit 2, `Sources/Typepush/PurchaseStore.swift`):
 
-- Multiple sites (`tech.web_apps.letterpush.multisite`, non-consumable): connect more than one repository and switch
+- Multiple sites (`tech.web_apps.typepush.multisite`, non-consumable): connect more than one repository and switch
   between them from the site name above the post list. Without it only the open site can be used.
-- Tips (`tech.web_apps.letterpush.tip.small` / `.medium` / `.large`, consumable): in Settings, "開発を応援する".
+- Tips (`tech.web_apps.typepush.tip.small` / `.medium` / `.large`, consumable): in Settings, "開発を応援する".
   They unlock nothing.
 
-`Apps/Letterpush/Letterpush.storekit` is the local StoreKit configuration for the simulator (multiple sites ¥500; tips ¥300 おやつ, ¥800 コーヒー, ¥1,500 ランチ).
+`Apps/Typepush/Typepush.storekit` is the local StoreKit configuration for the simulator (multiple sites ¥500; tips ¥300 おやつ, ¥800 コーヒー, ¥1,500 ランチ).

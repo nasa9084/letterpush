@@ -59,7 +59,7 @@ final class LocalRepository {
     func setReference(_ name: String, to id: ObjectID) throws {
         var oid = try Self.oid(id)
         var reference: OpaquePointer?
-        try check(git_reference_create(&reference, repo, name, &oid, 1, "letterpush"), "git_reference_create")
+        try check(git_reference_create(&reference, repo, name, &oid, 1, "typepush"), "git_reference_create")
         git_reference_free(reference)
     }
 

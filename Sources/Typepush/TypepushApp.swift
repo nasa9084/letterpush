@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct LetterpushApp: App {
+struct TypepushApp: App {
     @State private var model: AppModel
     @State private var store = PurchaseStore()
 

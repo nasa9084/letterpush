@@ -8,7 +8,7 @@ final class ScreenshotTests: XCTestCase {
 
     func testTakeScreenshots() {
         continueAfterFailure = false
-        app.launchArguments = ["-LetterpushDemoData", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launchArguments = ["-TypepushDemoData", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         app.launch()
 
         // 1. The posts: a draft being written and an unpushed fix at the top
