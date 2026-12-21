@@ -23,8 +23,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Same version as the unsigned build
-  MARKETING_VERSION: "0.1"
   # Build number = run_number + offset. A re-run (run_attempt > 1) reuses the number and is rejected
   # if the first attempt already uploaded: start a new run instead
   BUILD_NUMBER_OFFSET: "0"
@@ -100,7 +98,6 @@ jobs:
                   -configuration Release
                   -destination 'generic/platform=iOS'
                   DEVELOPMENT_TEAM="$TEAM_ID"
-                  MARKETING_VERSION="$MARKETING_VERSION"
                   CURRENT_PROJECT_VERSION="$BUILD_NUMBER")
           xcodebuild "${common[@]}" \
             -archivePath "$work/$SCHEME.xcarchive" \
@@ -115,7 +112,6 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            MARKETING_VERSION="$MARKETING_VERSION" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             -showBuildSettings -json > "$work/build-settings.json"
 
@@ -225,4 +221,6 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
-          echo "### $SCHEME $MARKETING_VERSION ($BUILD_NUMBER) を TestFlight へ送った" >> "$GITHUB_STEP_SUMMARY"
+          # The version comes from project.yml (MARKETING_VERSION), as in the archive
+          version=$(sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"$/\1/p' project.yml | head -n 1)
+          echo "### $SCHEME $version ($BUILD_NUMBER) を TestFlight へ送った" >> "$GITHUB_STEP_SUMMARY"
