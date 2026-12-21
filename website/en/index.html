@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterpush — write on iPhone, push to your blog</title>
+<meta name="description" content="Letterpush is an iPhone editor for Hugo blogs: write posts in Markdown, add photos, and commit and push them to the blog's git repository.">
+<link rel="alternate" hreflang="ja" href="https://letterpush.web-apps.tech/">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<p class="lang"><a href="/" lang="ja" hreflang="ja">日本語</a></p>
+<div class="hero">
+<img src="/icon.png" alt="Letterpush icon" width="96" height="96">
+<div>
+<h1>Letterpush</h1>
+<p class="tagline">A blog editor for iPhone that commits and pushes</p>
+</div>
+</div>
+
+<p>Letterpush is an editor for writing posts for a Hugo blog on your iPhone. Connect it to the blog's git repository, write in Markdown, add photos, then commit and push, all without a computer.</p>
+<p>The app is in Japanese for now.</p>
+
+<h2 id="features">Features</h2>
+<ul>
+<li><strong>Reads your site's layout</strong>: finds the Hugo config, where posts live, the archetype, and how cover images are written. You can correct anything it gets wrong.</li>
+<li><strong>Markdown editor</strong>: buttons for headings, bold, links, code and lists, and for inserting Hugo shortcodes.</li>
+<li><strong>Photos</strong>: picked photos are scaled down and added to the post, with location (GPS) and other metadata removed. Cover images too.</li>
+<li><strong>Post info</strong>: edit front matter such as title, date, tags and draft. Pick tags from the ones your blog already uses. Quoting, comments and the rest of the formatting are kept.</li>
+<li><strong>Commit and push</strong>: review the changed files, commit and push. On push it can take the post out of draft and set the publish date.</li>
+<li><strong>Light fetch</strong>: large images stay on the server; only posts and small files are fetched.</li>
+<li><strong>Multiple sites</strong>: one site is free with every feature. A one-time in-app purchase lets you switch between several sites.</li>
+</ul>
+
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>iPhone (iOS 17 or later)</li>
+<li>A Hugo blog in a GitHub repository</li>
+</ul>
+
+<h2 id="setup">Getting started</h2>
+<ol>
+<li>On GitHub, create a fine-grained personal access token for the blog's repository only, with "Contents" set to "Read and write".</li>
+<li>Open Letterpush and enter the repository URL (<code>https://github.com/owner/repo</code>) and the name and email address to use for commits.</li>
+<li>On the next screen, enter the token and connect. The token is saved only in this device's keychain.</li>
+<li>Check the site settings it found, and your posts appear.</li>
+</ol>
+
+<h2 id="faq">FAQ</h2>
+<dl>
+<dt>Does it work with blogs other than Hugo?</dt>
+<dd>It is made for Hugo sites. If you enter where posts live and the template in the site settings, a site with a similar layout may work.</dd>
+<dt>Does it work with servers other than GitHub?</dt>
+<dd>It is made for GitHub for now.</dd>
+<dt>I pushed, but the post is not on my blog.</dt>
+<dd>Publishing is done on the repository's side, for example by GitHub Actions. Also check that the post is not still a draft (<code>draft: true</code>) and that its date is not in the future.</dd>
+<dt>Can I use Multiple Sites on another iPhone?</dt>
+<dd>Yes, on devices with the same Apple Account: use Restore Purchases on the purchase screen in Settings.</dd>
+</dl>
+
+<h2 id="privacy">Privacy</h2>
+<p>Letterpush contains no advertising, analytics or crash-reporting code, and does not track you. It connects only to the server of the repository you set up. See the <a href="https://privacy.web-apps.tech/en/#letterpush">privacy policy</a>.</p>
+
+<h2 id="licenses">Software used</h2>
+<p>Letterpush uses <a href="https://libgit2.org/">libgit2</a> to read and write git data. Licenses are under Licenses in the app's Settings.</p>
+
+<h2 id="contact">Contact</h2>
+<p>Please send bug reports and requests by email. Your iPhone model, iOS version and Letterpush version help.</p>
+<address>
+<p>Developer: Masahiro Nomiya (nasa9084)<br>
+Email: <a href="mailto:web-apps-tech@googlegroups.com">web-apps-tech@googlegroups.com</a></p>
+</address>
+</main>
+<footer>
+<p>&copy; 2026 Masahiro Nomiya (nasa9084)</p>
+</footer>
+</body>
+</html>
