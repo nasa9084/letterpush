@@ -78,6 +78,8 @@ struct SettingsView: View {
                     Text("Kanaria のように Markdown の記法キーを出すキーボードを使うときにオンにします。キーボードの上のバーから、見出し・太字・リンク・コード・リストのボタンを外し、画像とショートコードだけにします。この端末だけの設定です。")
                 }
                 Section {
+                    Link("サポート", destination: URL(string: "https://letterpush.web-apps.tech/")!)
+                    Link("プライバシーポリシー", destination: URL(string: "https://privacy.web-apps.tech/#letterpush")!)
                     NavigationLink("ライセンス") { LicensesView() }
                 }
             }

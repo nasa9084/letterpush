@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterpush — iPhone で書いて push するブログエディタ</title>
+<meta name="description" content="Letterpush は、Hugo のブログの記事を iPhone で Markdown で書き、写真を添えて、git のリポジトリに commit・push できるエディタです。">
+<link rel="alternate" hreflang="en" href="https://letterpush.web-apps.tech/en/">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<p class="lang"><a href="/en/" lang="en" hreflang="en">English</a></p>
+<div class="hero">
+<img src="/icon.png" alt="Letterpush のアイコン" width="96" height="96">
+<div>
+<h1>Letterpush</h1>
+<p class="tagline">iPhone で書いて、そのまま push するブログエディタ</p>
+</div>
+</div>
+
+<p>Letterpush は、Hugo で作ったブログの記事を iPhone で書くためのエディタです。ブログの git のリポジトリにつなぎ、Markdown で記事を書いて、写真を添え、commit して push するところまでを iPhone だけで済ませられます。</p>
+
+<h2 id="features">できること</h2>
+<ul>
+<li><strong>サイトの形を読み取る</strong>：リポジトリの中から Hugo の設定、記事の置き場所、ひな形（archetype）、アイキャッチの書き方を推定します。違っていれば直せます。</li>
+<li><strong>Markdown のエディタ</strong>：見出し・太字・リンク・コード・リストのボタンと、Hugo のショートコードの挿入があります。</li>
+<li><strong>写真</strong>：選んだ写真を縮小して記事に入れます。撮影場所（GPS）などのメタデータは取り除きます。アイキャッチも設定できます。</li>
+<li><strong>記事の情報</strong>：タイトル・日付・タグ・下書きなどの front matter を画面で編集できます。タグはブログで使っているものから選べます。書き方（引用符、コメントなど）はそのまま保ちます。</li>
+<li><strong>commit と push</strong>：変えたファイルを確かめて commit し、push します。push するときに下書きを外し、公開の日付を入れることもできます。</li>
+<li><strong>軽い取得</strong>：大きな画像はサーバに残し、記事と小さなファイルだけを取得します。</li>
+<li><strong>複数のサイト</strong>：1 つのサイトは無料ですべての機能を使えます。アプリ内の買い切りで、複数のサイトを切り替えて使えるようになります。</li>
+</ul>
+
+<h2 id="requirements">動作環境</h2>
+<ul>
+<li>iPhone（iOS 17 以降）</li>
+<li>GitHub にある Hugo のブログのリポジトリ</li>
+</ul>
+
+<h2 id="setup">使い始め方</h2>
+<ol>
+<li>GitHub で fine-grained personal access token を作ります。対象はブログのリポジトリだけにして、権限は「Contents」を「Read and write」にします。</li>
+<li>Letterpush を開き、リポジトリの URL（<code>https://github.com/owner/repo</code>）と、commit に使う名前とメールアドレスを入れます。</li>
+<li>次の画面でトークンを入れて「つなぐ」を押します。トークンはこの端末のキーチェーンにだけ保存します。</li>
+<li>推定したサイトの設定を確かめたら、記事の一覧が出ます。</li>
+</ol>
+
+<h2 id="faq">よくある質問</h2>
+<dl>
+<dt>Hugo 以外のブログでも使えますか？</dt>
+<dd>いまは Hugo のサイトを前提にしています。サイトの設定で記事の置き場所やひな形を入れれば、似た形のサイトでも書けることがあります。</dd>
+<dt>GitHub 以外のサーバでも使えますか？</dt>
+<dd>いまは GitHub を前提にしています。</dd>
+<dt>push したのにブログに出ません。</dt>
+<dd>ブログの公開は、GitHub Actions など、リポジトリ側の仕組みで行われます。記事が下書き（<code>draft: true</code>）のままでないか、日付が未来になっていないかも確かめてください。</dd>
+<dt>キーボードに Markdown のキーがあります。</dt>
+<dd>アプリの設定の「記法キーのあるキーボードを使う」をオンにすると、キーボードの上のバーを画像とショートコードだけにできます。</dd>
+<dt>購入した「複数のサイト」を別の iPhone でも使えますか？</dt>
+<dd>同じ Apple Account の端末なら、設定の購入画面の「購入を復元」で使えます。</dd>
+</dl>
+
+<h2 id="privacy">プライバシー</h2>
+<p>Letterpush は、広告・アクセス解析・クラッシュ収集のためのプログラムを含まず、利用者を追跡しません。通信するのは、利用者が登録したリポジトリのサーバだけです。情報の扱いについては<a href="https://privacy.web-apps.tech/#letterpush">プライバシーポリシー</a>をご覧ください。</p>
+
+<h2 id="licenses">使っているソフトウェア</h2>
+<p>git のデータの読み書きには <a href="https://libgit2.org/">libgit2</a> を使っています。ライセンスはアプリの設定の「ライセンス」で見られます。</p>
+
+<h2 id="contact">お問い合わせ</h2>
+<p>不具合のご報告やご要望は、メールでお知らせください。iPhone の機種・iOS のバージョン・Letterpush のバージョンを書いていただけると助かります。</p>
+<address>
+<p>開発者：野宮壮大（nasa9084）<br>
+メール：<a href="mailto:web-apps-tech@googlegroups.com">web-apps-tech@googlegroups.com</a></p>
+</address>
+</main>
+<footer>
+<p>&copy; 2026 野宮壮大（nasa9084）</p>
+</footer>
+</body>
+</html>
