@@ -52,6 +52,32 @@ jobs:
             build | grep -E '(error|warning:|BUILD)' || true
           test -d build/Build/Products/Release-iphoneos/Letterpush.app
 
+      # Without a Mac nothing fills the String Catalog from the code. Exporting the localizations does:
+      # Xcode extracts every localizable string and writes Sources/Localizable.xcstrings in place.
+      # A difference is a warning: take the artifact's Localizable.xcstrings over Sources/ and commit it
+      - name: Check the string catalog
+        run: |
+          xcodebuild -exportLocalizations \
+            -project Letterpush.xcodeproj \
+            -localizationPath build/localizations \
+            -exportLanguage ja \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO > build/export-localizations.log 2>&1 || { tail -50 build/export-localizations.log; exit 1; }
+          mkdir -p build/string-catalog
+          cp Sources/Localizable.xcstrings build/string-catalog/
+          if ! git diff --quiet -- Sources/Localizable.xcstrings; then
+            git diff --stat -- Sources/Localizable.xcstrings
+            git diff -- Sources/Localizable.xcstrings | grep -E '^[-+]    "' || true
+            echo "::warning::Sources/Localizable.xcstrings がコードの文言と合っていません。成果物 string-catalog の Localizable.xcstrings で置き換えてください"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: string-catalog
+          path: build/string-catalog/Localizable.xcstrings
+          if-no-files-found: ignore
+
       - name: Check the built app
         run: |
           APP=build/Build/Products/Release-iphoneos/Letterpush.app
@@ -63,6 +89,10 @@ jobs:
           expect UIDeviceFamily:0 "$(get UIDeviceFamily:0)" 1
           expect UIDeviceFamily:1 "$(get UIDeviceFamily:1)" ""
           expect ITSAppUsesNonExemptEncryption "$(get ITSAppUsesNonExemptEncryption)" false
+          # The UI's own language; other languages are added to Sources/Localizable.xcstrings
+          expect CFBundleDevelopmentRegion "$(get CFBundleDevelopmentRegion)" ja
+          # What the String Catalog compiled to (Japanese strings equal to their keys may need no file)
+          find "$APP" \( -name '*.lproj' -o -name 'Localizable*' \) -maxdepth 2 | sed "s|$APP/||"
           # App Store upload needs the icon in the asset catalog
           expect CFBundleIconName "$(get CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName)" AppIcon
           [ -f "$APP/PrivacyInfo.xcprivacy" ] || { echo "::error::PrivacyInfo.xcprivacy がない"; fail=1; }

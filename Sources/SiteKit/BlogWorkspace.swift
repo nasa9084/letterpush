@@ -261,12 +261,12 @@ enum WorkspaceError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .nothingToCommit: "コミットする変更がありません"
-        case let .postExists(path): "同じ記事がすでにあります: \(path)"
-        case .invalidSlug: "slug に使えるのは英小文字・数字・- だけです"
-        case .invalidFileName: "ファイル名に使えるのは英数字と - _ だけです"
-        case let .fileExists(name): "同じ名前のファイルがすでにあります: \(name)"
-        case .frontMatterUnreadable: "front matter を読めません"
+        case .nothingToCommit: String(localized: "コミットする変更がありません")
+        case let .postExists(path): String(localized: "同じ記事がすでにあります: \(path)")
+        case .invalidSlug: String(localized: "slug に使えるのは英小文字・数字・- だけです")
+        case .invalidFileName: String(localized: "ファイル名に使えるのは英数字と - _ だけです")
+        case let .fileExists(name): String(localized: "同じ名前のファイルがすでにあります: \(name)")
+        case .frontMatterUnreadable: String(localized: "front matter を読めません")
         }
     }
 }

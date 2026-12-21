@@ -61,12 +61,12 @@ struct Shortcode: Equatable, Identifiable {
 enum ShortcodeCatalog {
     /// Hugo's own shortcodes that posts commonly use. A site's shortcode of the same name replaces one of these.
     static let builtIns: [Shortcode] = [
-        Shortcode(name: "youtube", parameters: .positional(1), hasInner: false, summary: "YouTube の動画"),
-        Shortcode(name: "x", parameters: .named(["user", "id"]), hasInner: false, summary: "X のポスト"),
-        Shortcode(name: "figure", parameters: .named(["src", "alt", "caption"]), hasInner: false, summary: "キャプション付きの画像"),
-        Shortcode(name: "instagram", parameters: .positional(1), hasInner: false, summary: "Instagram の投稿"),
-        Shortcode(name: "vimeo", parameters: .positional(1), hasInner: false, summary: "Vimeo の動画"),
-        Shortcode(name: "details", parameters: .named(["summary"]), hasInner: true, summary: "折りたたみ"),
+        Shortcode(name: "youtube", parameters: .positional(1), hasInner: false, summary: String(localized: "YouTube の動画")),
+        Shortcode(name: "x", parameters: .named(["user", "id"]), hasInner: false, summary: String(localized: "X のポスト")),
+        Shortcode(name: "figure", parameters: .named(["src", "alt", "caption"]), hasInner: false, summary: String(localized: "キャプション付きの画像")),
+        Shortcode(name: "instagram", parameters: .positional(1), hasInner: false, summary: String(localized: "Instagram の投稿")),
+        Shortcode(name: "vimeo", parameters: .positional(1), hasInner: false, summary: String(localized: "Vimeo の動画")),
+        Shortcode(name: "details", parameters: .named(["summary"]), hasInner: true, summary: String(localized: "折りたたみ")),
     ]
 
     /// The site's own shortcodes (layouts/shortcodes in the site and in any theme kept in the repository),

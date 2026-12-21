@@ -299,22 +299,22 @@ struct MarkdownTextView: UIViewRepresentable {
             return button
         }
         // Tap: none → ## → ### → #### → none. Long press: pick any level
-        let heading = button("number", "見出し", { controller.cycleHeading() }, menu: UIMenu(title: "見出し", children: [
+        let heading = button("number", String(localized: "見出し"), { controller.cycleHeading() }, menu: UIMenu(title: String(localized: "見出し"), children: [
             UIDeferredMenuElement.uncached { completion in
                 MainActor.assumeIsolated {
                     let current = controller.currentHeadingLevel
                     var actions = (1...6).map { level in
-                        UIAction(title: "見出し\(level)（" + String(repeating: "#", count: level) + "）",
+                        UIAction(title: String(localized: "見出し\(level)（\(String(repeating: "#", count: level))）", comment: "見出しのレベルを選ぶメニュー。括弧の中は Markdown の記法"),
                                  state: level == current ? .on : .off) { _ in controller.setHeading(level) }
                     }
-                    actions.append(UIAction(title: "見出しをやめる", image: UIImage(systemName: "xmark"),
+                    actions.append(UIAction(title: String(localized: "見出しをやめる"), image: UIImage(systemName: "xmark"),
                                             attributes: current == 0 ? .disabled : []) { _ in controller.setHeading(0) })
                     completion(actions)
                 }
             },
         ]))
         // Opens a menu of the site's shortcodes on tap; built when opened, since the list loads after the editor
-        let shortcodes = button("curlybraces", "ショートコード", nil, menu: UIMenu(title: "ショートコード", children: [
+        let shortcodes = button("curlybraces", String(localized: "ショートコード"), nil, menu: UIMenu(title: String(localized: "ショートコード"), children: [
             UIDeferredMenuElement.uncached { completion in
                 MainActor.assumeIsolated {
                     completion(controller.shortcodes.map { shortcode in
@@ -324,17 +324,17 @@ struct MarkdownTextView: UIViewRepresentable {
             },
         ]))
         // Opens a menu on tap: a new photo, or an image the post already has
-        let image = button("photo", "画像", nil, menu: UIMenu(title: "画像", children: [
-            UIAction(title: "写真から追加", image: UIImage(systemName: "photo.on.rectangle")) { _ in controller.onInsertImage?() },
-            UIAction(title: "この記事の画像から選ぶ", image: UIImage(systemName: "photo.stack")) { _ in controller.onInsertExistingImage?() },
+        let image = button("photo", String(localized: "画像"), nil, menu: UIMenu(title: String(localized: "画像"), children: [
+            UIAction(title: String(localized: "写真から追加"), image: UIImage(systemName: "photo.on.rectangle")) { _ in controller.onInsertImage?() },
+            UIAction(title: String(localized: "この記事の画像から選ぶ"), image: UIImage(systemName: "photo.stack")) { _ in controller.onInsertExistingImage?() },
         ]))
         let buttons: [UIButton] = compact ? [image, shortcodes] : [
             heading,
-            button("bold", "太字") { controller.wrap("**", "**") },
-            button("link", "リンク") { controller.link() },
+            button("bold", String(localized: "太字")) { controller.wrap("**", "**") },
+            button("link", String(localized: "リンク")) { controller.link() },
             image,
-            button("chevron.left.forwardslash.chevron.right", "コード") { controller.code() },
-            button("list.bullet", "リスト") { controller.toggleLinePrefix("- ") },
+            button("chevron.left.forwardslash.chevron.right", String(localized: "コード")) { controller.code() },
+            button("list.bullet", String(localized: "リスト")) { controller.toggleLinePrefix("- ") },
             shortcodes,
         ]
         return KeyboardAccessoryBar(buttons: buttons)

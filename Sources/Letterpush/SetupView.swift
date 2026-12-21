@@ -238,7 +238,7 @@ struct ProfileFields: View {
 
     var body: some View {
         Section {
-            field("サイトのルート", text: $profile.siteRoot, key: "siteRoot", placeholder: "（リポジトリの直下）")
+            field("サイトのルート", text: $profile.siteRoot, key: "siteRoot", placeholder: String(localized: "（リポジトリの直下）"))
             field("記事の場所", text: $profile.postPath, key: "postPath", placeholder: "content/posts/{slug}/index.md")
             field("画像の場所", text: $profile.imagesDirectory, key: "", placeholder: "images")
         } header: {
@@ -251,10 +251,10 @@ struct ProfileFields: View {
             field("タグのキー", text: $profile.tagsKey, key: "", placeholder: "tags")
             field("アイキャッチのキー", text: Binding(get: { profile.coverKey ?? "" },
                                                 set: { profile.coverKey = $0.isEmpty ? nil : $0 }),
-                  key: "", placeholder: "（なし）")
+                  key: "", placeholder: String(localized: "（なし）"))
             field("ひな形の仮のタグ", text: Binding(get: { profile.placeholderTag ?? "" },
                                               set: { profile.placeholderTag = $0.isEmpty ? nil : $0 }),
-                  key: "", placeholder: "（なし）")
+                  key: "", placeholder: String(localized: "（なし）"))
         } header: {
             Text("front matter")
         } footer: {
@@ -271,7 +271,7 @@ struct ProfileFields: View {
         }
     }
 
-    private func field(_ label: String, text: Binding<String>, key: String, placeholder: String) -> some View {
+    private func field(_ label: LocalizedStringKey, text: Binding<String>, key: String, placeholder: String) -> some View {
         LabeledContent {
             TextField(placeholder, text: text)
                 .multilineTextAlignment(.trailing)

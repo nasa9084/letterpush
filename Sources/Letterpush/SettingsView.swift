@@ -109,8 +109,8 @@ struct SettingsView: View {
     private var lossWarning: String {
         let uncommitted = model.uncommittedPosts.count
         let unpushed = model.unpushedCount
-        if uncommitted == 0 && unpushed == 0 { return "サーバに送っていない変更はありません。" }
-        return "まだ commit していない記事が \(uncommitted) 件、push していない commit が \(unpushed) 件あります。これらはなくなります。"
+        if uncommitted == 0 && unpushed == 0 { return String(localized: "サーバに送っていない変更はありません。") }
+        return String(localized: "まだ commit していない記事が \(uncommitted) 件、push していない commit が \(unpushed) 件あります。これらはなくなります。")
     }
 
     /// A binding to a setting; reads `fallback` once the repository is disconnected (the view may still be on screen)

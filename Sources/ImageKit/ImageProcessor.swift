@@ -29,8 +29,8 @@ enum ImageProcessor {
         case encodeFailed
         var errorDescription: String? {
             switch self {
-            case .unreadable: "画像を読み込めませんでした"
-            case .encodeFailed: "画像を変換できませんでした"
+            case .unreadable: String(localized: "画像を読み込めませんでした")
+            case .encodeFailed: String(localized: "画像を変換できませんでした")
             }
         }
     }
