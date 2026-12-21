@@ -39,8 +39,8 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           xcodebuild \
-            -project Letterpush.xcodeproj \
-            -scheme Letterpush \
+            -project Typepush.xcodeproj \
+            -scheme Typepush \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -50,7 +50,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build | grep -E '(error|warning:|BUILD)' || true
-          test -d build/Build/Products/Release-iphoneos/Letterpush.app
+          test -d build/Build/Products/Release-iphoneos/Typepush.app
 
       # Without a Mac nothing fills the String Catalog from the code. Exporting the localizations does:
       # Xcode extracts every localizable string and writes Sources/Localizable.xcstrings in place.
@@ -58,7 +58,7 @@ jobs:
       - name: Check the string catalog
         run: |
           xcodebuild -exportLocalizations \
-            -project Letterpush.xcodeproj \
+            -project Typepush.xcodeproj \
             -localizationPath build/localizations \
             -exportLanguage ja \
             -sdk iphoneos \
@@ -80,12 +80,12 @@ jobs:
 
       - name: Check the built app
         run: |
-          APP=build/Build/Products/Release-iphoneos/Letterpush.app
+          APP=build/Build/Products/Release-iphoneos/Typepush.app
           get() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Info.plist" 2>/dev/null; }
           fail=0
           expect() { if [ "$2" != "$3" ]; then echo "::error::$1: 「$3」のはずが「$2」"; fail=1; fi; }
-          expect CFBundleIdentifier "$(get CFBundleIdentifier)" tech.web-apps.letterpush
-          expect CFBundleDisplayName "$(get CFBundleDisplayName)" Letterpush
+          expect CFBundleIdentifier "$(get CFBundleIdentifier)" tech.web-apps.typepush
+          expect CFBundleDisplayName "$(get CFBundleDisplayName)" Typepush
           expect UIDeviceFamily:0 "$(get UIDeviceFamily:0)" 1
           expect UIDeviceFamily:1 "$(get UIDeviceFamily:1)" ""
           expect ITSAppUsesNonExemptEncryption "$(get ITSAppUsesNonExemptEncryption)" false
@@ -98,7 +98,7 @@ jobs:
           [ -f "$APP/PrivacyInfo.xcprivacy" ] || { echo "::error::PrivacyInfo.xcprivacy がない"; fail=1; }
           # libgit2 is linked statically: no frameworks to embed
           if [ -d "$APP/Frameworks" ]; then echo "::error::Frameworks: $(ls "$APP/Frameworks")"; fail=1; fi
-          if otool -L "$APP/Letterpush" | grep -q '@rpath'; then echo "::error::links an @rpath library"; fail=1; fi
+          if otool -L "$APP/Typepush" | grep -q '@rpath'; then echo "::error::links an @rpath library"; fail=1; fi
           exit $fail
 
       - name: Test (simulator)
@@ -109,8 +109,8 @@ jobs:
             | last | .value | map(select(.name | startswith("iPhone"))) | first | .udid')
           set -o pipefail
           xcodebuild \
-            -project Letterpush.xcodeproj \
-            -scheme Letterpush \
+            -project Typepush.xcodeproj \
+            -scheme Typepush \
             -destination "id=$UDID" \
             -derivedDataPath build-test \
             test 2>&1 | grep -E '(Test Case|EXP|error|failed|passed|TEST)'

@@ -8,7 +8,7 @@ on:
   pull_request:
     paths:
       - Tests/Screenshots/**
-      - Sources/Letterpush/DemoData.swift
+      - Sources/Typepush/DemoData.swift
       - .github/scripts/take-screenshots.sh
       - .github/workflows/screenshots.yml
 

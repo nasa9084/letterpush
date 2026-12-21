@@ -71,7 +71,7 @@ struct SetupView: View {
 
     private var title: LocalizedStringKey {
         if askingToken { return "アクセストークン" }
-        return onClose == nil ? "Letterpush" : "サイトを追加"
+        return onClose == nil ? "Typepush" : "サイトを追加"
     }
 
     @ViewBuilder private var repositoryStep: some View {

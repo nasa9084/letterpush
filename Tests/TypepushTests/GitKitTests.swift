@@ -1,5 +1,5 @@
 import XCTest
-@testable import Letterpush
+@testable import Typepush
 
 final class PktLineTests: XCTestCase {
     func testEncode() {
@@ -99,7 +99,7 @@ final class FetchAndCommitTests: XCTestCase {
     func testReopenRepository() async throws {
         do {
             let local = try LocalRepository(path: directory)
-            let client = SmartHTTPClient(remote: URL(string: "https://github.com/nasa9084/letterpush")!, token: nil)
+            let client = SmartHTTPClient(remote: URL(string: "https://github.com/nasa9084/typepush")!, token: nil)
             _ = try await RemoteSync(local: local, client: client).fetch(branches: ["main"])
         }
         let reopened = try LocalRepository(path: directory)

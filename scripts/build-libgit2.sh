@@ -2,7 +2,7 @@
 # Build libgit2 as a static XCFramework (Vendor/Clibgit2.xcframework) for iOS devices and the simulator.
 #
 # libgit2 is used only for local work (object database, pack indexing, trees, commits, pack building).
-# All network traffic is Letterpush's own smart HTTP client, so libgit2 is built without HTTPS or SSH.
+# All network traffic is Typepush's own smart HTTP client, so libgit2 is built without HTTPS or SSH.
 # zlib is the bundled copy, and SHA-1, SHA-256, regex and the HTTP parser are libgit2's built-in ones,
 # so the library needs nothing from the system beyond libc and pthreads.
 #

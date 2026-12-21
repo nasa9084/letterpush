@@ -1,5 +1,5 @@
 import XCTest
-@testable import Letterpush
+@testable import Typepush
 
 final class FrontMatterTests: XCTestCase {
     private let sample = """
@@ -50,14 +50,14 @@ final class FrontMatterTests: XCTestCase {
 
     func testEditsTouchOnlyTheirLines() throws {
         var fm = try FrontMatter(parsing: sample)
-        fm.setString("title", "Letterpush を作った")
+        fm.setString("title", "Typepush を作った")
         fm.remove("draft")
         fm.setRaw("date", raw: "2026-12-07T02:29:00+09:00")
         fm.setString("cover.image", "images/eyecatch.jpg")
         fm.setList("tags", ["iOS", "Swift"])
         XCTAssertEqual(fm.text, """
         ---
-        title: 'Letterpush を作った'
+        title: 'Typepush を作った'
         author: nasa9084
         date: 2026-12-07T02:29:00+09:00
         tags:

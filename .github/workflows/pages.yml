@@ -1,6 +1,6 @@
 name: Website
 
-# Publish website/ to GitHub Pages (https://letterpush.web-apps.tech/).
+# Publish website/ to GitHub Pages (https://typepush.web-apps.tech/).
 # The Pages site itself (source: GitHub Actions, custom domain) is managed in nasa9084/infrastructure
 on:
   push:

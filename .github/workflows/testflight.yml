@@ -9,7 +9,7 @@ name: Upload to TestFlight
 #       ASC_KEY_ID      Key ID of the App Store Connect API key
 #       ASC_ISSUER_ID   Issuer ID shown on the same page
 #       ASC_KEY_P8      Contents of the downloaded AuthKey_XXXXXXXXXX.p8 (all lines)
-#   - The App ID tech.web-apps.letterpush and its app record exist in App Store Connect
+#   - The App ID tech.web-apps.typepush and its app record exist in App Store Connect
 
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ env:
   # Build number = run_number + offset. A re-run (run_attempt > 1) reuses the number and is rejected
   # if the first attempt already uploaded: start a new run instead
   BUILD_NUMBER_OFFSET: "0"
-  SCHEME: Letterpush
+  SCHEME: Typepush
 
 jobs:
   upload:
@@ -93,7 +93,7 @@ jobs:
           work="$RUNNER_TEMP/testflight-$SCHEME"
           rm -rf "$work"
           mkdir -p "$work"
-          common=(-project Letterpush.xcodeproj
+          common=(-project Typepush.xcodeproj
                   -scheme "$SCHEME"
                   -configuration Release
                   -destination 'generic/platform=iOS'
@@ -107,7 +107,7 @@ jobs:
           # Not per scheme: -scheme -showBuildSettings lists only the scheme's own build targets, not the
           # dependencies it embeds (e.g. app extensions). -destination is for scheme builds only, so use -sdk.
           # Test targets are listed too; they have their own bundle IDs, so they never match a bundle in the archive
-          xcodebuild -project Letterpush.xcodeproj \
+          xcodebuild -project Typepush.xcodeproj \
             -alltargets \
             -configuration Release \
             -sdk iphoneos \

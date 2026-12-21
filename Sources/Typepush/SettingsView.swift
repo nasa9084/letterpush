@@ -78,8 +78,8 @@ struct SettingsView: View {
                     Text("Kanaria のように Markdown の記法キーを出すキーボードを使うときにオンにします。キーボードの上のバーから、見出し・太字・リンク・コード・リストのボタンを外し、画像とショートコードだけにします。この端末だけの設定です。")
                 }
                 Section {
-                    Link("サポート", destination: URL(string: "https://letterpush.web-apps.tech/")!)
-                    Link("プライバシーポリシー", destination: URL(string: "https://privacy.web-apps.tech/#letterpush")!)
+                    Link("サポート", destination: URL(string: "https://typepush.web-apps.tech/")!)
+                    Link("プライバシーポリシー", destination: URL(string: "https://privacy.web-apps.tech/#typepush")!)
                     NavigationLink("ライセンス") { LicensesView() }
                 }
             }
@@ -126,7 +126,7 @@ struct LicensesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("libgit2").font(.headline)
-                Text("Letterpush は libgit2 を使っています。libgit2 は GPLv2 with a special Linking Exception のもとで配布されています。")
+                Text("Typepushはlibgit2を使っています。libgit2はGPLv2 with a special Linking Exceptionのもとで配布されています。")
                     .font(.callout)
                 Text(libgit2License)
                     .font(.caption2.monospaced())

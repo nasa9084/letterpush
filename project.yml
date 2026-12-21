@@ -1,6 +1,6 @@
-name: Letterpush
+name: Typepush
 options:
-  bundleIdPrefix: tech.web-apps.letterpush
+  bundleIdPrefix: tech.web-apps.typepush
   # The UI is written in Japanese; the keys of Sources/Localizable.xcstrings are the Japanese text
   developmentLanguage: ja
   deploymentTarget:
@@ -17,12 +17,12 @@ settings:
     # Apple Developer Program team ID (not a secret). Used only to sign for the App Store (.github/workflows/testflight.yml)
     APP_STORE_TEAM_ID: "N39449B642"
 targets:
-  Letterpush:
+  Typepush:
     type: application
     platform: iOS
     sources:
       - path: Sources
-      - path: Apps/Letterpush/PrivacyInfo.xcprivacy
+      - path: Apps/Typepush/PrivacyInfo.xcprivacy
         buildPhase: resources
       # Written by scripts/build-libgit2.sh; shown in Settings > Licenses
       - path: Vendor/libgit2-COPYING
@@ -33,12 +33,12 @@ targets:
         embed: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: tech.web-apps.letterpush
+        PRODUCT_BUNDLE_IDENTIFIER: tech.web-apps.typepush
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APP_STORE_TEAM_ID)
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Letterpush
+        INFOPLIST_KEY_CFBundleDisplayName: Typepush
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         TARGETED_DEVICE_FAMILY: "1"
@@ -46,16 +46,16 @@ targets:
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
 
   # Tests of the git layer. Hosted in the app so they run with the real libgit2 build
-  LetterpushTests:
+  TypepushTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - Tests/LetterpushTests
+      - Tests/TypepushTests
     dependencies:
-      - target: Letterpush
+      - target: Typepush
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: tech.web-apps.letterpush.tests
+        PRODUCT_BUNDLE_IDENTIFIER: tech.web-apps.typepush.tests
         GENERATE_INFOPLIST_FILE: YES
   # Takes the App Store screenshots with a made-up blog (.github/workflows/screenshots.yml; run by hand)
   ScreenshotUITests:
@@ -64,31 +64,31 @@ targets:
     sources:
       - Tests/Screenshots
     dependencies:
-      - target: Letterpush
+      - target: Typepush
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: tech.web-apps.letterpush.tests.screenshots
+        PRODUCT_BUNDLE_IDENTIFIER: tech.web-apps.typepush.tests.screenshots
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  Letterpush:
+  Typepush:
     build:
       targets:
-        Letterpush: all
-        LetterpushTests: [test]
+        Typepush: all
+        TypepushTests: [test]
     # Local StoreKit testing in Xcode and the simulator (the purchases are made up; the App Store is not used)
     run:
-      storeKitConfiguration: Apps/Letterpush/Letterpush.storekit
+      storeKitConfiguration: Apps/Typepush/Typepush.storekit
     test:
       targets:
-        - LetterpushTests
+        - TypepushTests
     archive:
       config: Release
 
-  # App Store screenshots (Debug build of Letterpush launched with -LetterpushDemoData)
+  # App Store screenshots (Debug build of Typepush launched with -TypepushDemoData)
   Screenshots:
     build:
       targets:
-        Letterpush: all
+        Typepush: all
         ScreenshotUITests: [test]
     test:
       config: Debug

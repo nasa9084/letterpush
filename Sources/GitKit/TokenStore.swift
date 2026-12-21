@@ -3,7 +3,7 @@ import Security
 
 /// Access tokens in the Keychain, one per connected repository (kept on this device only, not synced).
 enum TokenStore {
-    private static let service = "tech.web-apps.letterpush.token"
+    private static let service = "tech.web-apps.typepush.token"
 
     static func token(for account: String) -> String? {
         let query: [String: Any] = [

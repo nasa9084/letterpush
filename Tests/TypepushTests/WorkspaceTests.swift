@@ -1,5 +1,5 @@
 import XCTest
-@testable import Letterpush
+@testable import Typepush
 
 /// The workspace without the network: "server" commits are made directly in the local repository and
 /// pointed to by refs/remotes/origin/main.
@@ -111,13 +111,13 @@ final class WorkspaceTests: XCTestCase {
 
     func testCreatePostTagsCoverAndImages() throws {
         let date = PostDate.parse("2026-12-07T01:58:00+09:00")!
-        let path = try workspace.createPost(title: "Letterpush を作った", slug: "letterpush", date: date)
-        XCTAssertEqual(path, "site/content/post/2026/letterpush/index.md")
-        XCTAssertThrowsError(try workspace.createPost(title: "x", slug: "letterpush", date: date))
+        let path = try workspace.createPost(title: "Typepush を作った", slug: "typepush", date: date)
+        XCTAssertEqual(path, "site/content/post/2026/typepush/index.md")
+        XCTAssertThrowsError(try workspace.createPost(title: "x", slug: "typepush", date: date))
         XCTAssertThrowsError(try workspace.createPost(title: "x", slug: "Bad Slug", date: date))
 
         var post = try XCTUnwrap(workspace.post(at: path))
-        XCTAssertEqual(post.title, "Letterpush を作った")
+        XCTAssertEqual(post.title, "Typepush を作った")
         XCTAssertTrue(post.isDraft)
         XCTAssertEqual(post.tags, ["untagged"])
         XCTAssertEqual(workspace.coverState(ofPost: path), .unset)

@@ -1,5 +1,5 @@
 import XCTest
-@testable import Letterpush
+@testable import Typepush
 
 final class ProfileDetectorTests: XCTestCase {
     /// The layout of a Hugo blog in a subdirectory, with year folders and page bundles

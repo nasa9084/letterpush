@@ -1,5 +1,5 @@
 import XCTest
-@testable import Letterpush
+@testable import Typepush
 
 /// The saved list of connected sites, and moving the one site of older versions into it.
 final class RepositoryListTests: XCTestCase {

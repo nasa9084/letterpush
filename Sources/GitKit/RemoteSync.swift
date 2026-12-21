@@ -1,6 +1,6 @@
 import Foundation
 
-/// Fetch and push between a `LocalRepository` and one remote, the way Letterpush uses them:
+/// Fetch and push between a `LocalRepository` and one remote, the way Typepush uses them:
 /// remote branches are kept as refs/remotes/origin/<branch>, and large blobs are left on the server.
 struct RemoteSync {
     let local: LocalRepository

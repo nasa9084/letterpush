@@ -77,7 +77,7 @@ enum ProfileDetector {
         return Result(profile: profile, guesses: guesses)
     }
 
-    /// Turns a Hugo archetype (a Go template) into a Letterpush template: values built from .Name / .Date become
+    /// Turns a Hugo archetype (a Go template) into a Typepush template: values built from .Name / .Date become
     /// {{slug}}, {{title}} and {{date}}, other template expressions are dropped. Ensures the post starts as a draft.
     static func convertArchetype(_ text: String) -> String? {
         guard var fm = try? FrontMatter(parsing: text) else { return nil }

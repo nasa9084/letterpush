@@ -1,5 +1,5 @@
 import XCTest
-@testable import Letterpush
+@testable import Typepush
 
 final class HeadingEditTests: XCTestCase {
     func testLevelOfLine() {

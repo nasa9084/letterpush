@@ -111,13 +111,13 @@
     "Kanaria のように Markdown の記法キーを出すキーボードを使うときにオンにします。キーボードの上のバーから、見出し・太字・リンク・コード・リストのボタンを外し、画像とショートコードだけにします。この端末だけの設定です。" : {
 
     },
-    "Letterpush" : {
+    "Typepush" : {
 
     },
-    "Letterpush は libgit2 を使っています。libgit2 は GPLv2 with a special Linking Exception のもとで配布されています。" : {
+    "Typepushはlibgit2を使っています。libgit2はGPLv2 with a special Linking Exceptionのもとで配布されています。" : {
 
     },
-    "Letterpushの開発を応援できます。機能は変わりません。何度でも送れます。" : {
+    "Typepushの開発を応援できます。機能は変わりません。何度でも送れます。" : {
 
     },
     "libgit2" : {
