@@ -115,6 +115,16 @@ struct FrontMatter: Equatable {
         }
     }
 
+    /// Copies a top-level key and its children from `template` when absent here, placed after the keys that precede it there.
+    /// Lines with a template expression ({{…}}) are left out.
+    mutating func insertBlock(_ key: String, from template: FrontMatter) {
+        let block = template.rawLines(key).filter { !$0.contains("{{") }
+        guard !block.isEmpty, topLevelBlock(key) == nil else { return }
+        let preceding = template.topLevelKeys.prefix { $0 != key }
+        let position = preceding.compactMap { topLevelBlock($0)?.children.upperBound }.max()
+        lines.insert(contentsOf: block, at: position ?? lines.count)
+    }
+
     /// Replaces a top-level sequence, keeping its style (flow `[a, b]` or `- a` lines, and their indentation).
     /// A new key is written as `- a` lines.
     mutating func setList(_ key: String, _ items: [String]) {

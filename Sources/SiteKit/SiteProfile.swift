@@ -67,6 +67,22 @@ struct SiteProfile: Codable, Equatable {
         return fm.string(coverKey)
     }
 
+    /// The template's cover value when it is a real image every post starts with, rather than an empty value or
+    /// a bare directory ("images/").
+    var defaultCover: String? {
+        coverPlaceholder.flatMap { $0.isEmpty || $0.hasSuffix("/") ? nil : $0 }
+    }
+
+    /// Removes the cover settings from a post's front matter: the whole block (`cover:` with its image, relative, …),
+    /// or only the app's own keys under `params:`, which Hugo sites share with unrelated settings.
+    func removeCover(from fm: inout FrontMatter) {
+        guard let coverKey else { return }
+        let parent = coverKey.split(separator: ".").first.map(String.init) ?? coverKey
+        guard parent == "params", parent != coverKey else { return fm.remove(parent) }
+        for key in [coverKey] + coverExtras.keys { fm.remove(key) }
+        if fm.rawLines(parent).count == 1 { fm.remove(parent) }
+    }
+
     // MARK: New posts
 
     /// The new post's file contents.

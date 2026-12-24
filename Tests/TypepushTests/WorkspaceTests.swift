@@ -143,6 +143,35 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertTrue(try workspace.posts().contains { $0.path == path })
     }
 
+    func testCoverSettingsOnlyWhileSet() throws {
+        let date = PostDate.parse("2026-12-07T01:58:00+09:00")!
+        let path = try workspace.createPost(title: "New", slug: "new", date: date)
+        let without = try XCTUnwrap(text(path))
+        XCTAssertFalse(without.contains("cover"))
+        XCTAssertTrue(without.contains("tags:\n  - untagged\nslug: new\n---\n"))
+
+        try workspace.setCover("images/a.png", ofPost: path)
+        XCTAssertTrue(text(path)!.contains("  - untagged\ncover:\n  image: images/a.png\n  relative: true\nslug: new\n---\n"))
+        try workspace.setCover(nil, ofPost: path)
+        XCTAssertEqual(text(path), without)
+    }
+
+    func testTemplateDefaultCoverIsKept() throws {
+        workspace.profile.template = "---\ntitle: {{title}}\ncover:\n  image: /images/default.png\n---\n"
+        let path = try workspace.createPost(title: "New", slug: "new", date: Date())
+        try workspace.setCover("images/a.png", ofPost: path)
+        try workspace.setCover(nil, ofPost: path)
+        XCTAssertEqual(try workspace.frontMatter(of: path).string("cover.image"), "/images/default.png")
+    }
+
+    func testRemovingCoverKeepsOtherParams() throws {
+        var profile = SiteProfile.default
+        profile.coverKey = "params.cover"
+        var fm = try FrontMatter(parsing: "---\nparams:\n  cover: images/a.png\n  math: true\n---\n")
+        profile.removeCover(from: &fm)
+        XCTAssertEqual(fm.text, "---\nparams:\n  math: true\n---\n")
+    }
+
     func testCoverAddedWithExtras() throws {
         try workspace.setCover("images/a.png", ofPost: post)
         let fm = try workspace.frontMatter(of: post)
