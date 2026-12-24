@@ -195,10 +195,17 @@ struct MultipleSitesSection: View {
                     Text("複数のサイト")
                 }
             } else {
-                Button("複数のサイトを使えるようにする") { showingPurchase = true }
+                Button {
+                    showingPurchase = true
+                } label: {
+                    LabeledContent {
+                        // Missing until the App Store answers; the row still opens the sheet, which can retry
+                        if let product = store.product { Text(product.displayPrice) }
+                    } label: {
+                        Text("複数のサイトを使えるようにする")
+                    }
+                }
             }
-        } footer: {
-            Text("1つのサイトまでは無料です。買い切りで、サイトをいくつでもつなげます。")
         }
     }
 }
