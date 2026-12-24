@@ -53,7 +53,13 @@ extension BlogWorkspace {
         let year = Calendar(identifier: .gregorian).component(.year, from: date)
         let path = profile.postFilePath(slug: slug, year: year)
         guard !exists(path) else { throw WorkspaceError.postExists(path) }
-        try write(path, Data(profile.renderTemplate(title: title, slug: slug, date: date).utf8))
+        var text = profile.renderTemplate(title: title, slug: slug, date: date)
+        // No eyecatch yet: leave the template's cover settings out until one is set
+        if profile.coverKey != nil, profile.defaultCover == nil, var fm = try? FrontMatter(parsing: text) {
+            profile.removeCover(from: &fm)
+            text = fm.text
+        }
+        try write(path, Data(text.utf8))
         return path
     }
 
@@ -161,12 +167,16 @@ extension BlogWorkspace {
         return exists(imagePath(reference: value, ofPost: path)) ? .set(value) : .missing(value)
     }
 
-    /// Points the cover at `reference` (nil: back to the template's placeholder, or removed if it has none).
+    /// Points the cover at `reference` (nil: back to the template's default image, or the cover settings
+    /// are removed if it has none).
     func setCover(_ reference: String?, ofPost path: String) throws {
         guard let key = profile.coverKey else { return }
         try updateFrontMatter(of: path) { fm in
             let hadCover = fm.contains(key)
-            if let value = reference ?? profile.coverPlaceholder {
+            if let value = reference ?? profile.defaultCover {
+                if !hadCover, let parent = key.split(separator: ".").first, let template = try? FrontMatter(parsing: profile.template) {
+                    fm.insertBlock(String(parent), from: template)
+                }
                 fm.setString(key, value)
                 if !hadCover {
                     for (extraKey, raw) in profile.coverExtras.sorted(by: { $0.key < $1.key }) where !fm.contains(extraKey) {
@@ -174,7 +184,7 @@ extension BlogWorkspace {
                     }
                 }
             } else {
-                fm.remove(key)
+                profile.removeCover(from: &fm)
             }
         }
     }
