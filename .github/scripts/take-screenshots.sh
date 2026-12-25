@@ -51,8 +51,8 @@ xcodebuild test-without-building "${destination[@]}" -retry-tests-on-failure -te
   -resultBundlePath build/screenshots.xcresult 2>&1 \
   | grep -E "Test (Case|Suite)|error|XCTAssert" || true
 
-rm -rf build/attachments build/screenshots
-mkdir -p build/screenshots
+rm -rf build/attachments build/screenshots build/review
+mkdir -p build/screenshots build/review
 xcrun xcresulttool export attachments --path build/screenshots.xcresult --output-path build/attachments
 # Rename the exported files after the attachment names
 jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' build/attachments/manifest.json \
@@ -61,9 +61,13 @@ jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @t
       base="${name%%_*}"
       base="${base%.png}"
       if [[ "$base" =~ ^[0-9][0-9]-[a-z-]+$ ]]; then cp "build/attachments/$file" "build/screenshots/$base.png"; fi
+      # For App Review (the purchases), not for the App Store page
+      if [[ "$base" =~ ^review-[a-z-]+$ ]]; then cp "build/attachments/$file" "build/review/$base.png"; fi
     done
-for f in build/screenshots/*.png; do
+for f in build/screenshots/*.png build/review/*.png; do
   echo "$f: $(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ { printf "%s ", $2 }')"
 done
 count=$(ls build/screenshots | wc -l | tr -d ' ')
 [ "$count" -eq 6 ] || { echo "::error::$count of 6 screenshots were taken (see the test log above)"; exit 1; }
+count=$(ls build/review | wc -l | tr -d ' ')
+[ "$count" -eq 2 ] || { echo "::error::$count of 2 screenshots for App Review were taken (see the test log above)"; exit 1; }

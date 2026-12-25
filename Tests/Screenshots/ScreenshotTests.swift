@@ -1,3 +1,4 @@
+import StoreKitTest
 import XCTest
 
 /// Takes the App Store screenshots. The app is launched with a made-up blog (DemoData, Debug builds only), kept on
@@ -6,8 +7,13 @@ import XCTest
 final class ScreenshotTests: XCTestCase {
     private let app = XCUIApplication()
 
-    func testTakeScreenshots() {
+    func testTakeScreenshots() throws {
         continueAfterFailure = false
+        // The purchase screens show their prices in yen: without a local store, the simulator asks the App Store of the US
+        let store = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "Typepush", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: store)
+        session.resetToDefaultState()
+        session.clearTransactions()
         app.launchArguments = ["-TypepushDemoData", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         app.launch()
 
@@ -57,7 +63,37 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         snapshot("05-commit")
 
+        takePurchaseScreenshots()
         takeTipThanksScreenshot()
+    }
+
+    /// The purchases with their prices, for App Review (not for the App Store page): the tips in Settings, and the
+    /// sheet that sells multiple sites
+    private func takePurchaseScreenshots() {
+        app.terminate()
+        app.launch()
+        let settings = app.buttons["open-settings"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 30), "設定のボタンが出ない")
+        settings.tap()
+        let lunch = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "ランチ")).firstMatch
+        for _ in 0..<8 where !(lunch.exists && lunch.isHittable) {
+            app.swipeUp(velocity: .slow)
+        }
+        XCTAssertTrue(lunch.waitForExistence(timeout: 15), "投げ銭の商品が出ない")
+        sleep(1)
+        snapshot("review-tips")
+
+        let multipleSites = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "複数のサイトを使えるようにする")).firstMatch
+        for _ in 0..<8 where !(multipleSites.exists && multipleSites.isHittable) {
+            app.swipeDown(velocity: .slow)
+        }
+        XCTAssertTrue(multipleSites.exists, "複数のサイトの行が出ない")
+        multipleSites.tap()
+        XCTAssertTrue(app.buttons["buy-multiple-sites"].firstMatch.waitForExistence(timeout: 15), "購入の画面が出ない")
+        let priced = NSPredicate(format: "label CONTAINS %@", "で購入")
+        XCTAssertTrue(app.buttons.matching(priced).firstMatch.waitForExistence(timeout: 15), "価格が出ない")
+        sleep(1)
+        snapshot("review-multisite")
     }
 
     /// The thanks after sending a tip. For checking, not for the App Store

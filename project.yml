@@ -63,6 +63,9 @@ targets:
     platform: iOS
     sources:
       - Tests/Screenshots
+      # The made-up App Store, for the prices in yen on the purchase screens
+      - path: Apps/Typepush/Typepush.storekit
+        buildPhase: resources
     dependencies:
       - target: Typepush
     settings:
