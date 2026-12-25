@@ -30,6 +30,8 @@ DISPLAYS = ("medium", "large")
 PLACEMENT_TYPE = "APP_SCREENSHOT"
 # The App Review screenshot of each in-app purchase: the screen that sells it, by product ID suffix
 REVIEW_PICTURES = {"multisite": "review-multisite", "tip.small": "review-tips", "tip.medium": "review-tips", "tip.large": "review-tips"}
+# Pictures that a Screenshots run takes for checking, not for the App Store page
+NOT_FOR_STORE = {"06-tip-thanks"}
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
 
 
@@ -182,7 +184,7 @@ def place(localization_id, group, images):
 
 def replace_review_screenshot(purchase, picture):
     """Make this picture the App Review screenshot of the in-app purchase, in place of the one there."""
-    old = call("GET", f"/v1/inAppPurchasesV2/{purchase['id']}/appStoreReviewScreenshot").get("data")
+    old = call("GET", f"/v2/inAppPurchases/{purchase['id']}/appStoreReviewScreenshot").get("data")
     if old:
         call("DELETE", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{old['id']}")
     data = picture.read_bytes()
@@ -204,7 +206,7 @@ def main(bundle_id, directory):
     # Look at all files first, so that nothing is replaced when some are missing
     pictures = {}
     for display in DISPLAYS:
-        found = sorted(directory.glob(f"screenshots-{display}/0*.png"))
+        found = sorted(p for p in directory.glob(f"screenshots-{display}/0*.png") if p.stem not in NOT_FOR_STORE)
         if not found:
             sys.exit(f"::error::No pictures for {display}")
         pictures[display] = found
