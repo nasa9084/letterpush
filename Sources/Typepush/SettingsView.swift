@@ -17,7 +17,7 @@ struct SettingsView: View {
                         LabeledContent("URL") { Text(config.remoteURL.absoluteString).font(.caption.monospaced()).textSelection(.enabled) }
                         LabeledContent("ブランチ", value: config.branch)
                     }
-                    Section {
+                    Section("トークン") {
                         SecureField("新しいトークン", text: $token)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
@@ -26,10 +26,6 @@ struct SettingsView: View {
                             token = ""
                         }
                         .disabled(token.trimmingCharacters(in: .whitespaces).isEmpty)
-                    } header: {
-                        Text("トークン")
-                    } footer: {
-                        Text("期限が切れたときなどに差し替えます。")
                     }
                     Section("commit の名前とメール") {
                         TextField("名前", text: binding(config, \.author.name))
