@@ -58,9 +58,8 @@ struct PostInfoSheet: View {
                                 Text(line).font(.caption.monospaced()).foregroundStyle(.secondary)
                             }
                         } header: {
-                            Text("そのほかの項目")
-                        } footer: {
-                            Text("これらはアプリでは変えられません。")
+                            DescribedSectionHeader(Text("そのほかの項目"),
+                                                   description: Text("これらはアプリでは変えられません。"))
                         }
                     }
                 } else {

@@ -300,9 +300,8 @@ struct ConflictSheet: View {
                         .pickerStyle(.inline)
                         .labelsHidden()
                     } header: {
-                        Text(conflict.path).textCase(nil).font(.caption.monospaced())
-                    } footer: {
-                        Text(conflict.kind == .uncommitted ? "まだ commit していない変更です" : "commit 済みの変更です")
+                        DescribedSectionHeader(Text(conflict.path).font(.caption.monospaced()),
+                                               description: Text(conflict.kind == .uncommitted ? "まだ commit していない変更です" : "commit 済みの変更です"))
                     }
                 }
             }

@@ -54,9 +54,8 @@ struct NewPostSheet: View {
                             Text(cover == nil ? "写真を選ぶ" : "選び直す")
                         }
                     } header: {
-                        Text("アイキャッチ（任意）")
-                    } footer: {
-                        Text("あとから記事の情報でも設定できます。")
+                        DescribedSectionHeader(Text("アイキャッチ（任意）"),
+                                               description: Text("あとから記事の情報でも設定できます。"))
                     }
                 }
                 if let error {

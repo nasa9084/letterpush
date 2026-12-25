@@ -242,9 +242,8 @@ struct ProfileFields: View {
             field("記事の場所", text: $profile.postPath, key: "postPath", placeholder: "content/posts/{slug}/index.md")
             field("画像の場所", text: $profile.imagesDirectory, key: "", placeholder: "images")
         } header: {
-            Text("記事")
-        } footer: {
-            Text("記事の場所はサイトのルートからのパスで、{year}（年）と {slug} を使えます。画像の場所は記事のフォルダからのパスです。")
+            DescribedSectionHeader(Text("記事"),
+                                   description: Text("記事の場所はサイトのルートからのパスで、{year}（年）と {slug} を使えます。画像の場所は記事のフォルダからのパスです。"))
         }
         Section {
             field("下書きのキー", text: $profile.draftKey, key: "", placeholder: "draft")
@@ -256,18 +255,16 @@ struct ProfileFields: View {
                                               set: { profile.placeholderTag = $0.isEmpty ? nil : $0 }),
                   key: "", placeholder: String(localized: "（なし）"))
         } header: {
-            Text("front matter")
-        } footer: {
-            Text("入れ子のキーは cover.image のように . でつなぎます。")
+            DescribedSectionHeader(Text("front matter"),
+                                   description: Text("入れ子のキーは cover.image のように . でつなぎます。"))
         }
         Section {
             Text(profile.template)
                 .font(.caption.monospaced())
                 .textSelection(.enabled)
         } header: {
-            Text(guesses.contains("template") ? "新規記事のひな形（仮）" : "新規記事のひな形")
-        } footer: {
-            Text("{{title}}・{{date}}・{{slug}} が新規記事の値に置き換わります。")
+            DescribedSectionHeader(Text(guesses.contains("template") ? "新規記事のひな形（仮）" : "新規記事のひな形"),
+                                   description: Text("{{title}}・{{date}}・{{slug}} が新規記事の値に置き換わります。"))
         }
     }
 
