@@ -66,4 +66,4 @@ for f in build/screenshots/*.png; do
   echo "$f: $(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ { printf "%s ", $2 }')"
 done
 count=$(ls build/screenshots | wc -l | tr -d ' ')
-[ "$count" -eq 5 ] || { echo "::error::$count of 5 screenshots were taken (see the test log above)"; exit 1; }
+[ "$count" -eq 6 ] || { echo "::error::$count of 6 screenshots were taken (see the test log above)"; exit 1; }

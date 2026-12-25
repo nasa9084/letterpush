@@ -26,6 +26,6 @@ One site is free with every feature. Two kinds of purchases (StoreKit 2, `Source
 - Multiple sites (`tech.web_apps.typepush.multisite`, non-consumable): connect more than one repository and switch
   between them from the site name above the post list. Without it only the open site can be used.
 - Tips (`tech.web_apps.typepush.tip.small` / `.medium` / `.large`, consumable): in Settings, "開発を応援する".
-  They unlock nothing.
+  They unlock nothing. The thanks appear at the top of that section, not in an alert.
 
 `Apps/Typepush/Typepush.storekit` is the local StoreKit configuration for the simulator (multiple sites ¥500; tips ¥300 おやつ, ¥800 コーヒー, ¥1,500 ランチ).

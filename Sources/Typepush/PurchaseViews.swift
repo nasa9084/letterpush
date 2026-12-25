@@ -116,11 +116,13 @@ struct MultipleSitesSheet: View {
 /// Tips in Settings. They only say thanks and unlock nothing
 struct SupportSection: View {
     @Environment(PurchaseStore.self) private var store
-    @State private var thanked = false
+    /// How many tips were sent while the screen is open. The thanks show from the first, and the heart bounces for each
+    @State private var sentCount = SupportSection.initialSentCount
     @State private var error: String?
 
     var body: some View {
         Section {
+            if sentCount > 0 { TipThanks(sentCount: sentCount) }
             if store.tips.isEmpty {
                 Group {
                     if store.loadFailed { Text("App Storeにつながりません") } else { Text("読み込んでいます") }
@@ -145,11 +147,6 @@ struct SupportSection: View {
         } footer: {
             if let error { Text(error).foregroundStyle(.red) }
         }
-        .alert("ありがとうございます！", isPresented: $thanked) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("応援を受け取りました。これからの開発の励みにします。")
-        }
         .task { if store.tips.isEmpty { await store.loadProduct() } }
     }
 
@@ -165,12 +162,50 @@ struct SupportSection: View {
         error = nil
         do {
             switch try await store.tip(product) {
-            case .purchased: thanked = true
+            case .purchased:
+                withAnimation(.spring) { sentCount += 1 }
+                AccessibilityNotification.Announcement(TipThanks.announcement).post()
             case .pending, .cancelled: break
             }
         } catch {
             self.error = error.localizedDescription
         }
+    }
+
+    /// Screenshots cannot go through a purchase, so they ask for the thanks (Debug builds only)
+    private static var initialSentCount: Int {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-TypepushTipThanks") { return 1 }
+        #endif
+        return 0
+    }
+}
+
+/// The thanks for a tip, at the top of the section, right above what was tapped. Not an alert: the App Store has just
+/// shown its own, and there is nothing to choose in this one
+private struct TipThanks: View {
+    static var announcement: String {
+        String(localized: "ありがとうございます！") + String(localized: "応援を受け取りました！これからの開発の励みにします！")
+    }
+
+    let sentCount: Int
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "heart.fill")
+                .font(.system(size: 44))
+                .foregroundStyle(.pink)
+                .symbolEffect(.bounce, value: sentCount)
+                .accessibilityHidden(true)
+            Text("ありがとうございます！")
+                .font(.title2.bold())
+            Text("応援を受け取りました！これからの開発の励みにします！")
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("tip-thanks")
     }
 }
 

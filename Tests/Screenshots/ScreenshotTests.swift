@@ -56,6 +56,25 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(commitAndPush.waitForExistence(timeout: 5), "commit して push のボタンが出ない")
         sleep(1)
         snapshot("05-commit")
+
+        takeTipThanksScreenshot()
+    }
+
+    /// The thanks after sending a tip. For checking, not for the App Store
+    private func takeTipThanksScreenshot() {
+        app.terminate()
+        app.launchArguments += ["-TypepushTipThanks"]
+        app.launch()
+        let settings = app.buttons["open-settings"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 30), "設定のボタンが出ない")
+        settings.tap()
+        let thanks = app.descendants(matching: .any)["tip-thanks"].firstMatch
+        for _ in 0..<8 where !(thanks.exists && thanks.isHittable) {
+            app.swipeUp(velocity: .slow)
+        }
+        XCTAssertTrue(thanks.exists, "お礼が出ない")
+        sleep(1)
+        snapshot("06-tip-thanks")
     }
 
     /// The system back button. On the iPhone Duo outer display it sits beside the status area, not in a navigation bar
