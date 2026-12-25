@@ -38,9 +38,15 @@ struct SettingsView: View {
                         Toggle("下書きを外す", isOn: binding(config, \.hooks.removeDraft))
                         Toggle("日付を公開した時刻にする", isOn: binding(config, \.hooks.setPublishDate))
                     } header: {
-                        Text("push 前の処理")
-                    } footer: {
-                        Text("「commit して push」のとき、選んだ記事に commit の前に行います。日付はその push で初めて公開される記事だけ変えます。両方オフにすると、下書きのまま push できます。")
+                        // The explanation goes right under the title, before the settings
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("push 前の処理")
+                            Text("「commit して push」のとき、選んだ記事に commit の前に行います。日付はその push で初めて公開される記事だけ変えます。両方オフにすると、下書きのまま push できます。")
+                                .font(.footnote)
+                                .fontWeight(.regular)
+                        }
+                        // Before iOS 26, headers show Latin letters in capitals
+                        .textCase(nil)
                     }
                     Section("画像") {
                         Stepper("長辺 \(config.images.maxLongEdge) px", value: binding(config, \.images.maxLongEdge), in: 512...4096, step: 256)
