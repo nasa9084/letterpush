@@ -236,7 +236,8 @@ def main(bundle_id, directory):
             group = groups.get(size_of(picture))
             if group is None:
                 sys.exit(f"::error::{picture} has no size that the App Store takes for an iPhone")
-            name = f"{number} {display} {picture.stem}"
+            # The library keeps earlier uploads, and a reference name can be used only once
+            name = f"{number} {display} {picture.stem} {STAMP}"
             images.setdefault(group, []).append(upload(library, picture, name))
     wait_until_processed(i for group in images.values() for i in group)
     print(sum(map(len, images.values())), "images processed")
@@ -256,4 +257,5 @@ def main(bundle_id, directory):
 
 if __name__ == "__main__":
     TOKEN = make_token()
+    STAMP = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     main(sys.argv[1], pathlib.Path(sys.argv[2]))
