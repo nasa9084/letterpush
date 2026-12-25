@@ -38,15 +38,8 @@ struct SettingsView: View {
                         Toggle("下書きを外す", isOn: binding(config, \.hooks.removeDraft))
                         Toggle("日付を公開した時刻にする", isOn: binding(config, \.hooks.setPublishDate))
                     } header: {
-                        // The explanation goes right under the title, before the settings
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("push 前の処理")
-                            Text("「commit して push」のとき、選んだ記事に commit の前に行います。日付はその push で初めて公開される記事だけ変えます。両方オフにすると、下書きのまま push できます。")
-                                .font(.footnote)
-                                .fontWeight(.regular)
-                        }
-                        // Before iOS 26, headers show Latin letters in capitals
-                        .textCase(nil)
+                        DescribedSectionHeader(Text("push 前の処理"),
+                                               description: Text("「commit して push」のとき、選んだ記事に commit の前に行います。日付はその push で初めて公開される記事だけ変えます。両方オフにすると、下書きのまま push できます。"))
                     }
                     Section("画像") {
                         Stepper("長辺 \(config.images.maxLongEdge) px", value: binding(config, \.images.maxLongEdge), in: 512...4096, step: 256)
@@ -75,9 +68,8 @@ struct SettingsView: View {
                 Section {
                     Toggle("記法キーのあるキーボードを使う", isOn: $usesSyntaxKeyboard)
                 } header: {
-                    Text("エディタ")
-                } footer: {
-                    Text("Kanaria のように Markdown の記法キーを出すキーボードを使うときにオンにします。キーボードの上のバーから、見出し・太字・リンク・コード・リストのボタンを外し、画像とショートコードだけにします。この端末だけの設定です。")
+                    DescribedSectionHeader(Text("エディタ"),
+                                           description: Text("Kanaria のように Markdown の記法キーを出すキーボードを使うときにオンにします。キーボードの上のバーから、見出し・太字・リンク・コード・リストのボタンを外し、画像とショートコードだけにします。この端末だけの設定です。"))
                 }
                 Section {
                     Link("サポート", destination: URL(string: "https://typepush.web-apps.tech/")!)

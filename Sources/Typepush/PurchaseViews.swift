@@ -140,13 +140,10 @@ struct SupportSection: View {
                 .disabled(store.isPurchasing)
             }
         } header: {
-            Text("開発を応援する")
+            DescribedSectionHeader(Text("開発を応援する"),
+                                   description: Text("Typepushの開発を応援できます。機能は変わりません。何度でも送れます。"))
         } footer: {
-            if let error {
-                Text(error).foregroundStyle(.red)
-            } else {
-                Text("Typepushの開発を応援できます。機能は変わりません。何度でも送れます。")
-            }
+            if let error { Text(error).foregroundStyle(.red) }
         }
         .alert("ありがとうございます！", isPresented: $thanked) {
             Button("OK", role: .cancel) {}
