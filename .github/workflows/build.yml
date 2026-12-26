@@ -89,8 +89,8 @@ jobs:
           expect UIDeviceFamily:0 "$(get UIDeviceFamily:0)" 1
           expect UIDeviceFamily:1 "$(get UIDeviceFamily:1)" ""
           expect ITSAppUsesNonExemptEncryption "$(get ITSAppUsesNonExemptEncryption)" false
-          # The UI's own language; other languages are added to Sources/Localizable.xcstrings
-          expect CFBundleDevelopmentRegion "$(get CFBundleDevelopmentRegion)" ja
+          # The development language: a device in a language the app does not have shows English
+          expect CFBundleDevelopmentRegion "$(get CFBundleDevelopmentRegion)" en
           # What the String Catalog compiled to (Japanese strings equal to their keys may need no file)
           find "$APP" \( -name '*.lproj' -o -name 'Localizable*' \) -maxdepth 2 | sed "s|$APP/||"
           # App Store upload needs the icon in the asset catalog

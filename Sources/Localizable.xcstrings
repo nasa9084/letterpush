@@ -1,6 +1,152 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "・" : {
+      "comment" : "画像の注記を並べるときの区切り",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", "
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "・"
+          }
+        }
+      }
+    },
+    "、" : {
+      "comment" : "push 前の処理を並べるときの区切り",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", "
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "、"
+          }
+        }
+      }
+    },
+    "（%@ と表記違い）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (written differently from %@)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（%@ と表記違い）"
+          }
+        }
+      }
+    },
+    "（なし）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(none)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（なし）"
+          }
+        }
+      }
+    },
+    "（リポジトリの直下）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(top of the repository)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（リポジトリの直下）"
+          }
+        }
+      }
+    },
+    "{{title}}・{{date}}・{{slug}} が新規記事の値に置き換わります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{{title}}, {{date}} and {{slug}} are replaced with the new post's values."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{{title}}・{{date}}・{{slug}} が新規記事の値に置き換わります。"
+          }
+        }
+      }
+    },
+    "「%@」の、まだ commit していない変更（画像を含む）がなくなります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The changes to “%@” that are not committed yet (images included) will be lost."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」の、まだ commit していない変更（画像を含む）がなくなります。"
+          }
+        }
+      }
+    },
+    "「commit して push」のとき、選んだ記事に commit の前に行います。日付はその push で初めて公開される記事だけ変えます。両方オフにすると、下書きのまま push できます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you tap “Commit and push”, these are done to the chosen posts before the commit. The date changes only for posts that this push publishes for the first time. With both off, you can push drafts as they are."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「commit して push」のとき、選んだ記事に commit の前に行います。日付はその push で初めて公開される記事だけ変えます。両方オフにすると、下書きのまま push できます。"
+          }
+        }
+      }
+    },
+    "『%@』を新しいタグとして追加" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add “%@” as a new tag"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "『%@』を新しいタグとして追加"
+          }
+        }
+      }
+    },
     "%@ → %@\n%@・位置情報などのメタデータを削除" : {
       "comment" : "変換前と変換後の画像の大きさ。format は「PNG のまま」か「JPEG に変換」",
       "localizations" : {
@@ -66,6 +212,22 @@
         }
       }
     },
+    "＋ で最初の記事を書けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap + to write your first post."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "＋ で最初の記事を書けます。"
+          }
+        }
+      }
+    },
     "1つのサイトまでは、すべての機能を無料で使えます。一度買うと、サイトをいくつでもつないで、記事の一覧の上から切り替えられるようになります。" : {
       "localizations" : {
         "en" : {
@@ -110,214 +272,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Storeにつながりません"
-          }
-        }
-      }
-    },
-    "GitHub の fine-grained personal access token（このリポジトリの Contents: Read and write）。この端末のキーチェーンにだけ保存します。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A GitHub fine-grained personal access token (Contents: Read and write on this repository). It is kept only in this device’s keychain."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GitHub の fine-grained personal access token（このリポジトリの Contents: Read and write）。この端末のキーチェーンにだけ保存します。"
-          }
-        }
-      }
-    },
-    "Instagram の投稿" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instagram post"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instagram の投稿"
-          }
-        }
-      }
-    },
-    "JPEG に変換" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Convert to JPEG"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "JPEG に変換"
-          }
-        }
-      }
-    },
-    "JPEG の品質 %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "JPEG quality %lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "JPEG の品質 %lld"
-          }
-        }
-      }
-    },
-    "Kanaria のように Markdown の記法キーを出すキーボードを使うときにオンにします。キーボードの上のバーから、見出し・太字・リンク・コード・リストのボタンを外し、画像とショートコードだけにします。この端末だけの設定です。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn this on when you use a keyboard with Markdown keys, such as Kanaria. The bar above the keyboard then drops the heading, bold, link, code and list buttons and keeps only images and shortcodes. This setting is for this device only."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kanaria のように Markdown の記法キーを出すキーボードを使うときにオンにします。キーボードの上のバーから、見出し・太字・リンク・コード・リストのボタンを外し、画像とショートコードだけにします。この端末だけの設定です。"
-          }
-        }
-      }
-    },
-    "PNG のまま" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep as PNG"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PNG のまま"
-          }
-        }
-      }
-    },
-    "Typepush" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Typepush"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Typepush"
-          }
-        }
-      }
-    },
-    "Typepushの開発を応援できます。機能は変わりません。何度でも送れます。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Support the development of Typepush. Nothing changes in the app. You can send as many as you like."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Typepushの開発を応援できます。機能は変わりません。何度でも送れます。"
-          }
-        }
-      }
-    },
-    "Typepushはlibgit2を使っています。libgit2はGPLv2 with a special Linking Exceptionのもとで配布されています。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Typepush uses libgit2, which is distributed under GPLv2 with a special Linking Exception."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Typepushはlibgit2を使っています。libgit2はGPLv2 with a special Linking Exceptionのもとで配布されています。"
-          }
-        }
-      }
-    },
-    "URL" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL"
-          }
-        }
-      }
-    },
-    "Vimeo の動画" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vimeo video"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vimeo の動画"
-          }
-        }
-      }
-    },
-    "X のポスト" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "X post"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "X のポスト"
-          }
-        }
-      }
-    },
-    "YouTube の動画" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YouTube video"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YouTube の動画"
           }
         }
       }
@@ -482,6 +436,22 @@
         }
       }
     },
+    "GitHub の fine-grained personal access token（このリポジトリの Contents: Read and write）。この端末のキーチェーンにだけ保存します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A GitHub fine-grained personal access token (Contents: Read and write on this repository). It is kept only in this device’s keychain."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub の fine-grained personal access token（このリポジトリの Contents: Read and write）。この端末のキーチェーンにだけ保存します。"
+          }
+        }
+      }
+    },
     "https://github.com/owner/repo" : {
       "localizations" : {
         "en" : {
@@ -494,6 +464,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "https://github.com/owner/repo"
+          }
+        }
+      }
+    },
+    "Instagram の投稿" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instagram post"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instagram の投稿"
+          }
+        }
+      }
+    },
+    "JPEG に変換" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert to JPEG"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPEG に変換"
+          }
+        }
+      }
+    },
+    "JPEG の品質 %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPEG quality %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPEG の品質 %lld"
+          }
+        }
+      }
+    },
+    "Kanaria のように Markdown の記法キーを出すキーボードを使うときにオンにします。キーボードの上のバーから、見出し・太字・リンク・コード・リストのボタンを外し、画像とショートコードだけにします。この端末だけの設定です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn this on when you use a keyboard with Markdown keys, such as Kanaria. The bar above the keyboard then drops the heading, bold, link, code and list buttons and keeps only images and shortcodes. This setting is for this device only."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanaria のように Markdown の記法キーを出すキーボードを使うときにオンにします。キーボードの上のバーから、見出し・太字・リンク・コード・リストのボタンを外し、画像とショートコードだけにします。この端末だけの設定です。"
           }
         }
       }
@@ -577,6 +611,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "my-first-post"
+          }
+        }
+      }
+    },
+    "PNG のまま" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep as PNG"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PNG のまま"
           }
         }
       }
@@ -722,83 +772,226 @@
         }
       }
     },
-    "{{title}}・{{date}}・{{slug}} が新規記事の値に置き換わります。" : {
+    "Typepush" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{{title}}, {{date}} and {{slug}} are replaced with the new post's values."
+            "value" : "Typepush"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "{{title}}・{{date}}・{{slug}} が新規記事の値に置き換わります。"
+            "value" : "Typepush"
           }
         }
       }
     },
-    "、" : {
-      "comment" : "push 前の処理を並べるときの区切り",
+    "Typepushの開発を応援できます。機能は変わりません。何度でも送れます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", "
+            "value" : "Support the development of Typepush. Nothing changes in the app. You can send as many as you like."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "、"
+            "value" : "Typepushの開発を応援できます。機能は変わりません。何度でも送れます。"
           }
         }
       }
     },
-    "「%@」の、まだ commit していない変更（画像を含む）がなくなります。" : {
+    "Typepushはlibgit2を使っています。libgit2はGPLv2 with a special Linking Exceptionのもとで配布されています。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The changes to “%@” that are not committed yet (images included) will be lost."
+            "value" : "Typepush uses libgit2, which is distributed under GPLv2 with a special Linking Exception."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」の、まだ commit していない変更（画像を含む）がなくなります。"
+            "value" : "Typepushはlibgit2を使っています。libgit2はGPLv2 with a special Linking Exceptionのもとで配布されています。"
           }
         }
       }
     },
-    "「commit して push」のとき、選んだ記事に commit の前に行います。日付はその push で初めて公開される記事だけ変えます。両方オフにすると、下書きのまま push できます。" : {
+    "URL" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you tap “Commit and push”, these are done to the chosen posts before the commit. The date changes only for posts that this push publishes for the first time. With both off, you can push drafts as they are."
+            "value" : "URL"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「commit して push」のとき、選んだ記事に commit の前に行います。日付はその push で初めて公開される記事だけ変えます。両方オフにすると、下書きのまま push できます。"
+            "value" : "URL"
           }
         }
       }
     },
-    "『%@』を新しいタグとして追加" : {
+    "Vimeo の動画" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add “%@” as a new tag"
+            "value" : "Vimeo video"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "『%@』を新しいタグとして追加"
+            "value" : "Vimeo の動画"
+          }
+        }
+      }
+    },
+    "X のポスト" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X post"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X のポスト"
+          }
+        }
+      }
+    },
+    "YouTube の動画" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube video"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube の動画"
+          }
+        }
+      }
+    },
+    "アイキャッチ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Featured image"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイキャッチ"
+          }
+        }
+      }
+    },
+    "アイキャッチ（任意）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Featured image (optional)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイキャッチ（任意）"
+          }
+        }
+      }
+    },
+    "アイキャッチあり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has a featured image"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイキャッチあり"
+          }
+        }
+      }
+    },
+    "アイキャッチが未設定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No featured image"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイキャッチが未設定"
+          }
+        }
+      }
+    },
+    "アイキャッチが未設定: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No featured image: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイキャッチが未設定: %@"
+          }
+        }
+      }
+    },
+    "アイキャッチのキー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Featured image key"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイキャッチのキー"
+          }
+        }
+      }
+    },
+    "アクセストークン" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access token"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセストークン"
           }
         }
       }
@@ -863,6 +1056,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "いまのアイキャッチ"
+          }
+        }
+      }
+    },
+    "エディタ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エディタ"
+          }
+        }
+      }
+    },
+    "オフラインです" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフラインです"
+          }
+        }
+      }
+    },
+    "キャプション付きの画像" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image with caption"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャプション付きの画像"
+          }
+        }
+      }
+    },
+    "キャンセル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        }
+      }
+    },
+    "コード" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コード"
           }
         }
       }
@@ -1011,310 +1284,6 @@
         }
       }
     },
-    "これらはアプリでは変えられません。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app can’t change these."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これらはアプリでは変えられません。"
-          }
-        }
-      }
-    },
-    "そのほかの項目" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other fields"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "そのほかの項目"
-          }
-        }
-      }
-    },
-    "つなぐ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connect"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "つなぐ"
-          }
-        }
-      }
-    },
-    "なし" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "None"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "なし"
-          }
-        }
-      }
-    },
-    "ひな形の仮のタグ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Placeholder tag in the template"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ひな形の仮のタグ"
-          }
-        }
-      }
-    },
-    "まだ commit していない変更です" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changes not committed yet"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだ commit していない変更です"
-          }
-        }
-      }
-    },
-    "まだ commit していない記事が %lld 件、push していない commit が %lld 件あります。これらはなくなります。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Posts with changes not committed: %1$lld. Commits not pushed: %2$lld. These will be lost."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだ commit していない記事が %1$lld 件、push していない commit が %2$lld 件あります。これらはなくなります。"
-          }
-        }
-      }
-    },
-    "やめる" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "やめる"
-          }
-        }
-      }
-    },
-    "アイキャッチ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Featured image"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アイキャッチ"
-          }
-        }
-      }
-    },
-    "アイキャッチあり" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Has a featured image"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アイキャッチあり"
-          }
-        }
-      }
-    },
-    "アイキャッチが未設定" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No featured image"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アイキャッチが未設定"
-          }
-        }
-      }
-    },
-    "アイキャッチが未設定: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No featured image: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アイキャッチが未設定: %@"
-          }
-        }
-      }
-    },
-    "アイキャッチのキー" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Featured image key"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アイキャッチのキー"
-          }
-        }
-      }
-    },
-    "アイキャッチ（任意）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Featured image (optional)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アイキャッチ（任意）"
-          }
-        }
-      }
-    },
-    "アクセストークン" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Access token"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクセストークン"
-          }
-        }
-      }
-    },
-    "エディタ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editor"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "エディタ"
-          }
-        }
-      }
-    },
-    "オフラインです" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offline"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オフラインです"
-          }
-        }
-      }
-    },
-    "キャプション付きの画像" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Image with caption"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キャプション付きの画像"
-          }
-        }
-      }
-    },
-    "キャンセル" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キャンセル"
-          }
-        }
-      }
-    },
     "コミットする変更がありません" : {
       "localizations" : {
         "en" : {
@@ -1331,114 +1300,18 @@
         }
       }
     },
-    "コード" : {
+    "これらはアプリでは変えられません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Code"
+            "value" : "The app can’t change these."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コード"
-          }
-        }
-      }
-    },
-    "サイト" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Site"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サイト"
-          }
-        }
-      }
-    },
-    "サイトのルート" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Site root"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サイトのルート"
-          }
-        }
-      }
-    },
-    "サイトの設定" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Site settings"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サイトの設定"
-          }
-        }
-      }
-    },
-    "サイトを切り替える" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Switch site"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サイトを切り替える"
-          }
-        }
-      }
-    },
-    "サイトを追加" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a site"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サイトを追加"
-          }
-        }
-      }
-    },
-    "サポート" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Support"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サポート"
+            "value" : "これらはアプリでは変えられません。"
           }
         }
       }
@@ -1555,6 +1428,102 @@
         }
       }
     },
+    "サイト" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Site"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイト"
+          }
+        }
+      }
+    },
+    "サイトのルート" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Site root"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイトのルート"
+          }
+        }
+      }
+    },
+    "サイトの設定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Site settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイトの設定"
+          }
+        }
+      }
+    },
+    "サイトを切り替える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch site"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイトを切り替える"
+          }
+        }
+      }
+    },
+    "サイトを追加" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a site"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイトを追加"
+          }
+        }
+      }
+    },
+    "サポート" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サポート"
+          }
+        }
+      }
+    },
     "ショートコード" : {
       "localizations" : {
         "en" : {
@@ -1567,6 +1536,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ショートコード"
+          }
+        }
+      }
+    },
+    "そのほかの項目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other fields"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのほかの項目"
           }
         }
       }
@@ -1635,6 +1620,22 @@
         }
       }
     },
+    "つなぐ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "つなぐ"
+          }
+        }
+      }
+    },
     "トークン" : {
       "localizations" : {
         "en" : {
@@ -1699,6 +1700,38 @@
         }
       }
     },
+    "なし" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
+          }
+        }
+      }
+    },
+    "ひな形の仮のタグ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placeholder tag in the template"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ひな形の仮のタグ"
+          }
+        }
+      }
+    },
     "ファイルの場所をコピー" : {
       "localizations" : {
         "en" : {
@@ -1747,6 +1780,22 @@
         }
       }
     },
+    "プライバシーポリシー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
+          }
+        }
+      }
+    },
     "ブランチ" : {
       "localizations" : {
         "en" : {
@@ -1763,18 +1812,50 @@
         }
       }
     },
-    "プライバシーポリシー" : {
+    "まだ commit していない変更です" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privacy Policy"
+            "value" : "Changes not committed yet"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プライバシーポリシー"
+            "value" : "まだ commit していない変更です"
+          }
+        }
+      }
+    },
+    "まだ commit していない記事が %lld 件、push していない commit が %lld 件あります。これらはなくなります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posts with changes not committed: %1$lld. Commits not pushed: %2$lld. These will be lost."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ commit していない記事が %1$lld 件、push していない commit が %2$lld 件あります。これらはなくなります。"
+          }
+        }
+      }
+    },
+    "メールアドレス" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールアドレス"
           }
         }
       }
@@ -1795,18 +1876,18 @@
         }
       }
     },
-    "メールアドレス" : {
+    "やめる" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Email"
+            "value" : "Cancel"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メールアドレス"
+            "value" : "やめる"
           }
         }
       }
@@ -1951,23 +2032,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リンク"
-          }
-        }
-      }
-    },
-    "・" : {
-      "comment" : "画像の注記を並べるときの区切り",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", "
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "・"
           }
         }
       }
@@ -2144,6 +2208,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "入れ子のキーは cover.image のように . でつなぎます。"
+          }
+        }
+      }
+    },
+    "最新です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to date"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新です"
           }
         }
       }
@@ -2704,22 +2784,6 @@
         }
       }
     },
-    "新規" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新規"
-          }
-        }
-      }
-    },
     "新規記事" : {
       "localizations" : {
         "en" : {
@@ -2844,22 +2908,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "時間内に応答がありませんでした"
-          }
-        }
-      }
-    },
-    "最新です" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to date"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最新です"
           }
         }
       }
@@ -3593,6 +3641,22 @@
         }
       }
     },
+    "購入（商品の情報を取り直す）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy (get the product again)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入（商品の情報を取り直す）"
+          }
+        }
+      }
+    },
     "購入を復元" : {
       "localizations" : {
         "en" : {
@@ -3669,22 +3733,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "購入済みです"
-          }
-        }
-      }
-    },
-    "購入（商品の情報を取り直す）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buy (get the product again)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入（商品の情報を取り直す）"
           }
         }
       }
@@ -3781,70 +3829,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開発を応援する"
-          }
-        }
-      }
-    },
-    "（%@ と表記違い）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (written differently from %@)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "（%@ と表記違い）"
-          }
-        }
-      }
-    },
-    "（なし）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "(none)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "（なし）"
-          }
-        }
-      }
-    },
-    "（リポジトリの直下）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "(top of the repository)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "（リポジトリの直下）"
-          }
-        }
-      }
-    },
-    "＋ で最初の記事を書けます。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap + to write your first post."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "＋ で最初の記事を書けます。"
           }
         }
       }
