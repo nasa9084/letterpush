@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Put the App Store screenshots on the version being prepared in App Store Connect.
 
-Replaces the pictures of every localization of that version. The app is in Japanese only, so every localization
-shows the same pictures. Each picture goes into the app's asset library once and is then placed on every
-localization. The pictures shown before stay in the library. Also replaces the App Review screenshot of each in-app
-purchase with the purchase screen that shows it. It never submits anything, and fails if there is no version that
+Replaces the pictures of every localization of that version: the Japanese pictures on ja, the English ones on the
+English localizations (en-US, en-GB and so on). Each picture goes into the app's asset library once and is then placed
+on every localization of its language. The pictures shown before stay in the library. Also replaces the App Review screenshot of each in-app
+purchase with the purchase screen that shows it, in English. It never submits anything, and fails if there is no version that
 can still be edited.
 
-Usage: upload-screenshots.py <bundle ID> <directory with screenshots-<display>/*.png and review-medium/*.png>
+Usage: upload-screenshots.py <bundle ID> <directory with screenshots-<display>-<language>/*.png and review-medium-en/*.png>
 Environment: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (contents of the .p8 file)
 Needs only Python's standard library and the openssl command.
 """
@@ -27,6 +27,9 @@ import urllib.request
 
 API = "https://api.appstoreconnect.apple.com"
 DISPLAYS = ("medium", "large")
+LANGUAGES = ("ja", "en")
+# The pictures of App Review
+REVIEW_LANGUAGE = "en"
 PLACEMENT_TYPE = "APP_SCREENSHOT"
 # The App Review screenshot of each in-app purchase: the screen that sells it, by product ID suffix
 REVIEW_PICTURES = {"multisite": "review-multisite", "tip.small": "review-tips", "tip.medium": "review-tips", "tip.large": "review-tips"}
@@ -206,13 +209,14 @@ def main(bundle_id, directory):
     # Look at all files first, so that nothing is replaced when some are missing
     pictures = {}
     for display in DISPLAYS:
-        found = sorted(p for p in directory.glob(f"screenshots-{display}/0*.png") if p.stem not in NOT_FOR_STORE)
-        if not found:
-            sys.exit(f"::error::No pictures for {display}")
-        pictures[display] = found
+        for language in LANGUAGES:
+            found = sorted(p for p in directory.glob(f"screenshots-{display}-{language}/0*.png") if p.stem not in NOT_FOR_STORE)
+            if not found:
+                sys.exit(f"::error::No pictures for {display} in {language}")
+            pictures[display, language] = found
     review = {}
     for name in set(REVIEW_PICTURES.values()):
-        picture = directory / "review-medium" / f"{name}.png"
+        picture = directory / f"review-medium-{REVIEW_LANGUAGE}" / f"{name}.png"
         if not picture.exists():
             sys.exit(f"::error::No {picture}")
         review[name] = picture
@@ -230,21 +234,25 @@ def main(bundle_id, directory):
 
     groups = placement_groups()
     library = call("GET", f"/v1/apps/{app['id']}/assetLibrary")["data"]["id"]
-    images = {}
-    for display, files in pictures.items():
+    images = {}  # language -> placement group -> image IDs
+    for (display, language), files in pictures.items():
         for picture in files:
             group = groups.get(size_of(picture))
             if group is None:
                 sys.exit(f"::error::{picture} has no size that the App Store takes for an iPhone")
             # The library keeps earlier uploads, and a reference name can be used only once
-            name = f"{number} {display} {picture.stem} {STAMP}"
-            images.setdefault(group, []).append(upload(library, picture, name))
-    wait_until_processed(i for group in images.values() for i in group)
-    print(sum(map(len, images.values())), "images processed")
+            name = f"{number} {display} {language} {picture.stem} {STAMP}"
+            images.setdefault(language, {}).setdefault(group, []).append(upload(library, picture, name))
+    uploaded = [i for groups_ in images.values() for group in groups_.values() for i in group]
+    wait_until_processed(uploaded)
+    print(len(uploaded), "images processed")
 
     for localization in call("GET", f"/v1/appStoreVersions/{version['id']}/appStoreVersionLocalizations")["data"]:
         locale = localization["attributes"]["locale"]
-        for group, identifiers in images.items():
+        language = locale.split("-")[0]
+        if language not in images:
+            sys.exit(f"::error::No pictures for the localization {locale}")
+        for group, identifiers in images[language].items():
             place(localization["id"], group, identifiers)
             print(f"{locale}: {len(identifiers)} in {group}")
 

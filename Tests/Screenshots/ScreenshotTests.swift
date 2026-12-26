@@ -6,6 +6,11 @@ import XCTest
 /// attachment of the result bundle
 final class ScreenshotTests: XCTestCase {
     private let app = XCUIApplication()
+    /// "ja" or "en", from SCREENSHOT_LANGUAGE (take-screenshots.sh passes it as TEST_RUNNER_SCREENSHOT_LANGUAGE)
+    private let language = ProcessInfo.processInfo.environment["SCREENSHOT_LANGUAGE"] ?? "ja"
+
+    /// The text on the screen in the language of the screenshots
+    private func text(_ japanese: String, _ english: String) -> String { language == "en" ? english : japanese }
 
     func testTakeScreenshots() throws {
         continueAfterFailure = false
@@ -14,17 +19,19 @@ final class ScreenshotTests: XCTestCase {
         let session = try SKTestSession(contentsOf: store)
         session.resetToDefaultState()
         session.clearTransactions()
-        app.launchArguments = ["-TypepushDemoData", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        // The prices stay in yen (the storefront of the file); the names of the purchases follow the language
+        session.locale = Locale(identifier: text("ja_JP", "en_US"))
+        app.launchArguments = ["-TypepushDemoData", "-AppleLanguages", "(\(language))", "-AppleLocale", text("ja_JP", "en_US")]
         app.launch()
 
         // 1. The posts: a draft being written and an unpushed fix at the top
         XCTAssertTrue(app.buttons["new-post"].waitForExistence(timeout: 30), "記事一覧が出ない")
-        XCTAssertTrue(app.staticTexts["iPhone だけでブログを書く"].firstMatch.waitForExistence(timeout: 15), "デモの記事が出ない")
+        XCTAssertTrue(app.staticTexts[text("iPhone だけでブログを書く", "Blogging from my iPhone")].firstMatch.waitForExistence(timeout: 15), "デモの記事が出ない")
         sleep(1)
         snapshot("01-posts")
 
         // 2. The editor with the draft
-        app.staticTexts["iPhone だけでブログを書く"].firstMatch.tap()
+        app.staticTexts[text("iPhone だけでブログを書く", "Blogging from my iPhone")].firstMatch.tap()
         XCTAssertTrue(app.textViews["editor-body"].waitForExistence(timeout: 15), "エディタが出ない")
         sleep(1)
         snapshot("02-editor")
@@ -38,11 +45,11 @@ final class ScreenshotTests: XCTestCase {
 
         // 4. Choosing tags from the ones the blog uses
         app.buttons["info-tags"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["料理"].firstMatch.waitForExistence(timeout: 10), "タグの一覧が出ない")
+        XCTAssertTrue(app.staticTexts[text("料理", "Cooking")].firstMatch.waitForExistence(timeout: 10), "タグの一覧が出ない")
         sleep(1)
         snapshot("04-tags")
         goBack()
-        let done = app.buttons["完了"].firstMatch
+        let done = app.buttons[text("完了", "Done")].firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         done.tap()
 
@@ -50,10 +57,10 @@ final class ScreenshotTests: XCTestCase {
         let menu = app.buttons["editor-menu"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 10))
         menu.tap()
-        let changes = app.buttons["変更と commit"].firstMatch
+        let changes = app.buttons[text("変更と commit", "Changes and commit")].firstMatch
         XCTAssertTrue(changes.waitForExistence(timeout: 5))
         changes.tap()
-        XCTAssertTrue(app.staticTexts["commit メッセージ"].firstMatch.waitForExistence(timeout: 10), "変更の画面が出ない")
+        XCTAssertTrue(app.staticTexts[text("commit メッセージ", "Commit message")].firstMatch.waitForExistence(timeout: 10), "変更の画面が出ない")
         // On a short display (the iPhone Duo outer display) the buttons are below the fold: the list has not made them yet
         let commitAndPush = app.buttons["commit-and-push"].firstMatch
         for _ in 0..<4 where !commitAndPush.exists {
@@ -75,7 +82,7 @@ final class ScreenshotTests: XCTestCase {
         let settings = app.buttons["open-settings"].firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 30), "設定のボタンが出ない")
         settings.tap()
-        let lunch = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "ランチ")).firstMatch
+        let lunch = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", text("ランチ", "Lunch"))).firstMatch
         for _ in 0..<8 where !(lunch.exists && lunch.isHittable) {
             app.swipeUp(velocity: .slow)
         }
@@ -83,14 +90,14 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         snapshot("review-tips")
 
-        let multipleSites = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "複数のサイトを使えるようにする")).firstMatch
+        let multipleSites = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", text("複数のサイトを使えるようにする", "Use multiple sites"))).firstMatch
         for _ in 0..<8 where !(multipleSites.exists && multipleSites.isHittable) {
             app.swipeDown(velocity: .slow)
         }
         XCTAssertTrue(multipleSites.exists, "複数のサイトの行が出ない")
         multipleSites.tap()
         XCTAssertTrue(app.buttons["buy-multiple-sites"].firstMatch.waitForExistence(timeout: 15), "購入の画面が出ない")
-        let priced = NSPredicate(format: "label CONTAINS %@", "で購入")
+        let priced = NSPredicate(format: "label BEGINSWITH %@ OR label ENDSWITH %@", "Buy for", "で購入")
         XCTAssertTrue(app.buttons.matching(priced).firstMatch.waitForExistence(timeout: 15), "価格が出ない")
         sleep(1)
         snapshot("review-multisite")
@@ -115,11 +122,11 @@ final class ScreenshotTests: XCTestCase {
 
     /// The system back button. On the iPhone Duo outer display it sits beside the status area, not in a navigation bar
     private func goBack() {
-        let inBar = app.navigationBars["タグ"].buttons.firstMatch
+        let inBar = app.navigationBars[text("タグ", "Tags")].buttons.firstMatch
         if inBar.exists {
             inBar.tap()
         } else {
-            let back = app.buttons.matching(NSPredicate(format: "label IN %@ OR identifier == %@", ["記事の情報", "戻る", "Back"], "BackButton")).firstMatch
+            let back = app.buttons.matching(NSPredicate(format: "label IN %@ OR identifier == %@", ["記事の情報", "戻る", "Post info", "Back"], "BackButton")).firstMatch
             XCTAssertTrue(back.waitForExistence(timeout: 5), "戻るボタンが見つからない")
             back.tap()
         }
