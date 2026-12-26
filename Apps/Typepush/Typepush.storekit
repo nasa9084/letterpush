@@ -1,14 +1,10 @@
 {
   "appPolicies" : {
     "eula" : "",
-    "policies" : [
-
-    ]
+    "policies" : []
   },
   "identifier" : "4C505348",
-  "nonRenewingSubscriptions" : [
-
-  ],
+  "nonRenewingSubscriptions" : [],
   "products" : [
     {
       "displayPrice" : "500",
@@ -19,6 +15,11 @@
           "description" : "サイトをいくつでもつないで切り替えられます",
           "displayName" : "複数のサイト",
           "locale" : "ja"
+        },
+        {
+          "description" : "Add more than one site and switch between them.",
+          "displayName" : "Multiple Sites",
+          "locale" : "en_US"
         }
       ],
       "productID" : "tech.web_apps.typepush.multisite",
@@ -34,6 +35,11 @@
           "description" : "開発者におやつを",
           "displayName" : "おやつ",
           "locale" : "ja"
+        },
+        {
+          "description" : "A tip to support development. Unlocks nothing.",
+          "displayName" : "Snack",
+          "locale" : "en_US"
         }
       ],
       "productID" : "tech.web_apps.typepush.tip.small",
@@ -49,6 +55,11 @@
           "description" : "開発者にコーヒーを",
           "displayName" : "コーヒー",
           "locale" : "ja"
+        },
+        {
+          "description" : "A tip to support development. Unlocks nothing.",
+          "displayName" : "Coffee",
+          "locale" : "en_US"
         }
       ],
       "productID" : "tech.web_apps.typepush.tip.medium",
@@ -64,6 +75,11 @@
           "description" : "開発者にランチを",
           "displayName" : "ランチ",
           "locale" : "ja"
+        },
+        {
+          "description" : "A tip to support development. Unlocks nothing.",
+          "displayName" : "Lunch",
+          "locale" : "en_US"
         }
       ],
       "productID" : "tech.web_apps.typepush.tip.large",
@@ -77,9 +93,7 @@
     "_locale" : "ja_JP",
     "_storefront" : "JPN"
   },
-  "subscriptionGroups" : [
-
-  ],
+  "subscriptionGroups" : [],
   "version" : {
     "major" : 4,
     "minor" : 0

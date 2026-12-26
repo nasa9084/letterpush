@@ -1,8 +1,8 @@
 name: Screenshots
 
-# Takes the App Store screenshots with a made-up blog; the images are in the "screenshots-medium" and
-# "screenshots-large" artifacts (App Store Connect requires the medium display set). The purchase screens for App
-# Review are in "review-<display>".
+# Takes the App Store screenshots with a made-up blog, in Japanese and in English; the images are in the
+# "screenshots-<display>-<language>" artifacts (App Store Connect requires the medium display set). The purchase screens
+# for App Review are in "review-<display>-<language>".
 # Runs by hand, and on PRs that change the screenshot setup itself
 on:
   workflow_dispatch:
@@ -17,22 +17,21 @@ permissions: {}
 
 jobs:
   screenshots:
-    name: screenshots (${{ matrix.display }})
+    name: screenshots (${{ matrix.display }}, ${{ matrix.language }})
     runs-on: xcode-27
     strategy:
       fail-fast: false
       matrix:
         include:
           # "iPhone with Dynamic Island (medium display)", the set App Store Connect requires (1206 x 2622 on the 17 Pro)
-          - display: medium
-            device: "Pro$"
+          - { display: medium, device: "Pro$", language: ja }
+          - { display: medium, device: "Pro$", language: en }
           # "iPhone with Dynamic Island (large display)" (1320 x 2868 on the 17 Pro Max)
-          - display: large
-            device: "Pro Max$"
-          # iPhone Duo, outer display only (1398 x 2034). The simulator cannot be unfolded from CI, so the inner
-          # display (2007 x 2853) is not captured. Optional until 2027-04
-          - display: duo
-            device: "Duo$"
+          - { display: large, device: "Pro Max$", language: ja }
+          - { display: large, device: "Pro Max$", language: en }
+          # iPhone Duo, outer display only (1398 x 2034), for checking the layout. The simulator cannot be unfolded from
+          # CI, so the inner display (2007 x 2853) is not captured. Optional in App Store Connect until 2027-04
+          - { display: duo, device: "Duo$", language: ja }
     permissions:
       contents: read
     timeout-minutes: 60
@@ -53,21 +52,22 @@ jobs:
       - name: Take the screenshots
         env:
           DEVICE: ${{ matrix.device }}
-        run: .github/scripts/take-screenshots.sh "$DEVICE"
+          LANGUAGE: ${{ matrix.language }}
+        run: .github/scripts/take-screenshots.sh "$DEVICE" "$LANGUAGE"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screenshots-${{ matrix.display }}
+          name: screenshots-${{ matrix.display }}-${{ matrix.language }}
           path: build/screenshots/*.png
 
       # The purchases with their prices, for App Review
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: review-${{ matrix.display }}
+          name: review-${{ matrix.display }}-${{ matrix.language }}
           path: build/review/*.png
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: screenshots-result-${{ matrix.display }}
+          name: screenshots-result-${{ matrix.display }}-${{ matrix.language }}
           path: build/*.xcresult

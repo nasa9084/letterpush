@@ -175,9 +175,9 @@ struct FileChangeRow: View {
 
     private var label: String {
         switch kind {
-        case .added: String(localized: "新規", comment: "変更の一覧で、新しく足したファイルの印")
-        case .modified: String(localized: "変更", comment: "変更の一覧で、書き換えたファイルの印")
-        case .deleted: String(localized: "削除", comment: "変更の一覧で、消したファイルの印")
+        case .added: String(localized: "mark.added", defaultValue: "新規", comment: "変更の一覧で、新しく足したファイルの印")
+        case .modified: String(localized: "mark.modified", defaultValue: "変更", comment: "変更の一覧で、書き換えたファイルの印")
+        case .deleted: String(localized: "mark.deleted", defaultValue: "削除", comment: "変更の一覧で、消したファイルの印")
         }
     }
 

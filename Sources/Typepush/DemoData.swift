@@ -12,8 +12,11 @@ enum DemoData {
 
     static var isActive: Bool { ProcessInfo.processInfo.arguments.contains(argument) }
 
+    /// The screenshots are taken in Japanese and in English (`-AppleLanguages (en)`); the blog is written in that language
+    private static var english: Bool { Locale.preferredLanguages.first?.hasPrefix("en") ?? false }
+
     /// The post the screenshots open in the editor
-    static let draftTitle = "iPhone だけでブログを書く"
+    static var draftTitle: String { english ? "Blogging from my iPhone" : "iPhone だけでブログを書く" }
 
     static func install() {
         guard isActive else { return }
@@ -48,7 +51,22 @@ enum DemoData {
         }
 
         // The server's history: published posts
-        let posts: [(slug: String, title: String, days: Int, tags: [String], body: String)] = [
+        let posts: [(slug: String, title: String, days: Int, tags: [String], body: String)] = english ? [
+            ("first-sourdough", "My first sourdough", 3, ["Cooking", "Bread"],
+             "On the third day, the starter in the jar finally began to rise.\n\n## What I used\n\n- Whole wheat flour\n- Water\n- Patience\n"),
+            ("winter-cycling", "Cycling on winter mornings", 11, ["Cycling", "Winter"],
+             "On mornings below freezing, I wear two pairs of gloves.\n"),
+            ("static-site-generators", "Comparing static site generators", 26, ["Web", "Blogging"],
+             "I compared build speed, the number of themes, and how easy they are to write for.\n"),
+            ("balcony-herbs", "Growing herbs on the balcony", 41, ["Plants"],
+             "Basil needs plenty of sun.\n"),
+            ("reading-log-autumn", "What I read this autumn", 58, ["Books"],
+             "This autumn I read three long novels.\n"),
+            ("new-keyboard", "A new keyboard", 77, ["Gadgets"],
+             "With quieter keys, I can write late at night without worrying.\n"),
+            ("year-in-review", "Looking back on the year", 340, ["Diary"],
+             "The best part of this year was writing a post every week.\n"),
+        ] : [
             ("first-sourdough", "はじめてのサワードウ", 3, ["料理", "パン"],
              "瓶の中の酵母が、三日目にようやく膨らみはじめました。\n\n## 用意したもの\n\n- 全粒粉\n- 水\n- 根気\n"),
             ("winter-cycling", "冬の朝に自転車で走る", 11, ["自転車", "冬"],
@@ -84,7 +102,9 @@ enum DemoData {
 
         // An unpushed fix to a published post
         let fixPath = profile.postFilePath(slug: "winter-cycling", year: calendar.component(.year, from: daysAgo(11, hour: 21)))
-        try workspace.saveBody("気温が氷点下の朝は、手袋を二枚重ねにしています。\n\n追記: 耳あてもあると快適でした。\n", of: fixPath)
+        try workspace.saveBody(english
+            ? "On mornings below freezing, I wear two pairs of gloves.\n\nUpdate: ear warmers help too.\n"
+            : "気温が氷点下の朝は、手袋を二枚重ねにしています。\n\n追記: 耳あてもあると快適でした。\n", of: fixPath)
         try workspace.commit(paths: [fixPath], message: "Update winter-cycling")
 
         // The draft being written (uncommitted), with an eyecatch and an image in the body
@@ -92,8 +112,22 @@ enum DemoData {
         let cover = try workspace.addImage(illustration(seed: 5), fileName: "eyecatch.jpg", toPost: draft)
         try workspace.setCover(cover, ofPost: draft)
         let photo = try workspace.addImage(illustration(seed: 9), fileName: "20261207-0930.jpg", toPost: draft)
-        try workspace.setTags(["ブログ", "iPhone"], of: draft)
-        try workspace.saveBody("""
+        try workspace.setTags(english ? ["Blogging", "iPhone"] : ["ブログ", "iPhone"], of: draft)
+        try workspace.saveBody(english ? """
+
+        I can now write and publish posts with only my iPhone, on the train to work.
+
+        ## Write
+
+        I write the text in Markdown, and photos are shrunk on the spot and put in the post's folder.
+
+        ![Morning by the window](\(photo))
+
+        ## Publish
+
+        Tap "Commit and push" and the draft flag comes off, the date becomes the current time, and the site starts building.
+
+        """ : """
 
         通勤の電車の中で、iPhone だけで記事を書いて公開できるようにしました。
 

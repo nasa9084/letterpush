@@ -1,11 +1,17 @@
 #!/bin/bash
 # Take the App Store screenshots on an iPhone simulator with a made-up blog (Tests/Screenshots, DemoData).
-# Argument: which iPhone, as a regular expression on the simulator's name ("Pro Max$" for the large display,
+# Arguments: which iPhone, as a regular expression on the simulator's name ("Pro Max$" for the large display,
 # "Pro$" for the medium display, the one App Store Connect requires, "Duo$" for iPhone Duo).
 # Output: build/screenshots/*.png (named after the attachments, e.g. 01-posts.png)
 set -euo pipefail
 
 DEVICE_PATTERN="${1:?Pass a pattern for the simulator name, such as "Pro Max$"}"
+# Second argument: the language of the app and of the made-up blog, ja or en
+LANGUAGE="${2:-ja}"
+case "$LANGUAGE" in
+  ja|en) ;;
+  *) echo "::error::Unknown language: $LANGUAGE"; exit 1 ;;
+esac
 
 # The newest iOS runtime on which an iPhone matching the pattern exists or can be created. General runtimes
 # (such as "...iOS-27-2") come first; a device-specific one (such as "...iOS-27-2-iPhone19-4") is used only when
@@ -48,7 +54,7 @@ xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifi
 
 
 # The simulator sometimes fails to launch the app ("did not return a process handle"); run the test again once then
-xcodebuild test-without-building "${destination[@]}" -retry-tests-on-failure -test-iterations 2 -collect-test-diagnostics never \
+TEST_RUNNER_SCREENSHOT_LANGUAGE="$LANGUAGE" xcodebuild test-without-building "${destination[@]}" -retry-tests-on-failure -test-iterations 2 -collect-test-diagnostics never \
   -resultBundlePath build/screenshots.xcresult 2>&1 \
   | grep -E "Test (Case|Suite)|error|XCTAssert" || true
 
