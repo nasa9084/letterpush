@@ -107,10 +107,12 @@ jobs:
             [.devices | to_entries[] | select(.key | contains("iOS")) ]
             | sort_by(.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | [(.a | tonumber), (.b | tonumber)])
             | last | .value | map(select(.name | startswith("iPhone"))) | first | .udid')
+          .github/scripts/turn-off-simulator-services.sh "$UDID"
           set -o pipefail
           xcodebuild \
             -project Typepush.xcodeproj \
             -scheme Typepush \
             -destination "id=$UDID" \
             -derivedDataPath build-test \
+            -collect-test-diagnostics never \
             test 2>&1 | grep -E '(Test Case|EXP|error|failed|passed|TEST)'
